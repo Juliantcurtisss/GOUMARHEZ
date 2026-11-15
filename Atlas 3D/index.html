@@ -1,0 +1,750 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui}[hidden]{display:none!important}img{max-width:100%}</style></head><body><title>Oreille externe et moyenne</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: anatomical atlas — a fixed 3D "dissection stage" beside a column of numbered study plates; presentation mode turns the stage into a full-screen projector view. */
+:root{
+  --bg:#f2f4f6; --panel:#ffffff; --fg:#17212b; --muted:#56636f; --rule:#d8dee4;
+  --accent:#0b7480; --accent-weak:#d6eef0; --stage-a:#e9eef2; --stage-b:#cfd8e0;
+  --chip:#eef2f5; --label-bg:rgba(255,255,255,.92); --label-fg:#17212b; --shadow:0 1px 2px rgba(20,30,40,.08),0 4px 18px rgba(20,30,40,.06);
+  --f-display:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --hdr:52px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f151a; --panel:#151d24; --fg:#e4eaef; --muted:#97a5b1; --rule:#26323c;
+  --accent:#3fb8c4; --accent-weak:#16343a; --stage-a:#121a21; --stage-b:#0a0f13;
+  --chip:#1c2630; --label-bg:rgba(16,22,28,.88); --label-fg:#e9eef2; --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 18px rgba(0,0,0,.35); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151a; --panel:#151d24; --fg:#e4eaef; --muted:#97a5b1; --rule:#26323c;
+  --accent:#3fb8c4; --accent-weak:#16343a; --stage-a:#121a21; --stage-b:#0a0f13;
+  --chip:#1c2630; --label-bg:rgba(16,22,28,.88); --label-fg:#e9eef2; --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 18px rgba(0,0,0,.35); color-scheme:dark}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--fg)}
+body{font-family:var(--f-body);font-size:17px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--panel)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;height:var(--hdr);display:flex;align-items:center;gap:14px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  background:var(--panel);border-bottom:1px solid var(--rule)}
+.brand{font-family:var(--f-display);font-weight:700;font-size:16px;letter-spacing:.01em;white-space:nowrap;display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand small{font-weight:500;color:var(--muted);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis}
+.chapters{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.chapters button,.tbtn{font-family:var(--f-display);font-size:13px;font-weight:600;border:1px solid var(--rule);background:var(--chip);color:var(--fg);
+  border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.chapters button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.tbtn.primary{background:var(--fg);color:var(--panel);border-color:var(--fg)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.progress{position:absolute;left:0;bottom:-1px;height:2px;background:var(--accent);width:0;transition:width .4s}
+
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr)}
+#stageWrap{position:sticky;top:calc(var(--hdr) + env(safe-area-inset-top,0px));height:calc(100vh - var(--hdr) - env(safe-area-inset-top,0px));height:calc(100dvh - var(--hdr) - env(safe-area-inset-top,0px))}
+#stage{position:absolute;inset:0;background:radial-gradient(120% 90% at 60% 40%,var(--stage-a),var(--stage-b));overflow:hidden}
+#stage canvas{display:block;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lbl{pointer-events:none;font-family:var(--f-display);font-size:12.5px;font-weight:600;color:var(--label-fg);white-space:nowrap}
+.lbl .d{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--c,#333);box-shadow:0 0 0 2px var(--label-bg)}
+.lbl .t{position:absolute;top:-11px;left:10px;transform:translateY(var(--dy,0px));background:var(--label-bg);padding:2px 7px;border-radius:5px;border-left:3px solid var(--c,#333);box-shadow:var(--shadow)}
+.lbl.left .t{left:auto;right:10px;border-left:0;border-right:3px solid var(--c,#333)}
+.hide-labels .lbl{display:none}
+#tip{position:absolute;pointer-events:none;z-index:5;font-family:var(--f-display);font-size:13px;font-weight:600;background:var(--fg);color:var(--panel);padding:4px 9px;border-radius:6px;transform:translate(12px,12px);white-space:nowrap}
+.stagebar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:5px;pointer-events:auto;max-width:100%}
+.legend button{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-display);font-size:12.5px;font-weight:500;background:var(--label-bg);color:var(--label-fg);
+  border:1px solid var(--rule);border-radius:999px;padding:3px 10px 3px 6px;cursor:pointer}
+.legend i{width:11px;height:11px;border-radius:50%;background:var(--c);display:inline-block;flex:none}
+.stagectl{position:absolute;top:12px;right:12px;display:flex;gap:6px}
+.stagectl .tbtn{background:var(--label-bg)}
+#loader{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-display);color:var(--muted);font-size:14px}
+#loader .bar{width:200px;height:3px;background:var(--rule);border-radius:2px;margin-top:10px;overflow:hidden}
+#loader .bar>div{height:100%;width:0;background:var(--accent);transition:width .2s}
+
+#steps{padding-block:0 30vh;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-left:1px solid var(--rule);background:var(--bg);min-width:0}
+.chap{padding-block:56px 6px;font-family:var(--f-display)}
+.chap .k{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.chap h2{font-size:30px;line-height:1.15;margin:6px 0 0;text-wrap:balance}
+.step{min-height:62vh;padding-block:26px;display:flex;flex-direction:column;justify-content:center}
+.card{max-width:62ch;opacity:.5;transition:opacity .35s}
+.step.active .card{opacity:1}
+.eyebrow{font-family:var(--f-mono);font-size:12px;color:var(--muted);letter-spacing:.04em;display:flex;gap:10px;align-items:center}
+.eyebrow b{color:var(--accent);font-weight:500}
+.card h3{font-family:var(--f-display);font-size:24px;line-height:1.2;margin:6px 0 10px;text-wrap:balance}
+.card p{margin:0 0 .7em}
+.card ul{margin:.2em 0 .8em;padding-left:1.1em}
+.card li{margin:.25em 0}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:baseline;transform:translateY(-1px)}
+.figs{display:flex;flex-wrap:wrap;gap:6px;margin:.4em 0 .9em}
+.figs span{font-family:var(--f-mono);font-size:12.5px;background:var(--chip);border:1px solid var(--rule);border-radius:6px;padding:3px 8px;font-variant-numeric:tabular-nums}
+.clin{border-left:3px solid var(--accent);background:var(--accent-weak);padding:8px 12px;border-radius:0 8px 8px 0;margin:.4em 0 .9em;font-size:16px}
+.clin b:first-child{font-family:var(--f-display);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:2px}
+.note{font-size:14.5px;color:var(--muted);font-style:italic}
+details{border-top:1px solid var(--rule);margin-top:.6em;padding-top:.5em}
+summary{font-family:var(--f-display);font-weight:600;font-size:14px;color:var(--accent);cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--f-mono);width:16px;height:16px;border:1px solid currentColor;border-radius:4px;display:inline-grid;place-items:center;font-size:12px;line-height:1}
+details[open] summary::before{content:"−"}
+details>div{font-size:15.5px;padding-top:.5em;color:var(--fg)}
+.credits{font-size:14.5px}
+.credits li{margin:.45em 0}
+.credits a{color:var(--accent)}
+
+/* presentation mode */
+#cap{display:none}
+body.present main{display:block}
+body.present #steps{display:none}
+body.present #stageWrap{position:fixed;inset:calc(var(--hdr) + env(safe-area-inset-top,0px)) 0 0 0;height:auto;z-index:20}
+body.present #cap{display:block;position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:16px;width:min(460px,calc(100% - 32px));max-height:calc(100% - 110px);overflow:auto;
+  background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow);font-size:16px}
+#cap h3{font-family:var(--f-display);font-size:22px;margin:4px 0 8px;line-height:1.2}
+#cap .nav{display:flex;gap:8px;align-items:center;margin-top:10px;font-family:var(--f-mono);font-size:12.5px;color:var(--muted)}
+#cap .nav .tbtn{font-size:13px}
+#cap details{display:none}
+body.present .stagebar{left:auto;max-width:min(520px,60%)}
+
+@media (max-width: 900px){
+  main{grid-template-columns:1fr}
+  #stageWrap{height:46vh;height:46dvh;min-height:280px;z-index:10}
+  #steps{border-left:0}
+  .step{min-height:auto;padding-block:22px}
+  .card{opacity:1}
+  .chap{padding-block:34px 0}
+  .brand small{display:none}
+  .chapters button{padding:5px 9px;font-size:12px}
+  .legend button{font-size:11.5px}
+  body.present #cap{top:auto;bottom:60px;max-height:45%}
+  body.present .stagebar{display:none}
+}
+@media (max-width: 520px){ .chapters{display:none} }
+@media (prefers-reduced-motion: reduce){ .card,.progress{transition:none} }
+</style>
+
+<header class="top">
+  <div class="brand">Oreille externe et moyenne <small>Atlas 3D commenté</small></div>
+  <nav class="chapters" aria-label="Chapitres">
+    <button data-chap="ext" type="button">Oreille externe</button>
+    <button data-chap="moy" type="button">Oreille moyenne</button>
+    <button data-chap="emb" type="button">Embryologie</button>
+  </nav>
+  <button class="tbtn primary" id="btnPresent" type="button" title="Mode présentation (P)">Présenter</button>
+  <div class="progress" id="progress"></div>
+</header>
+
+<main>
+  <section id="stageWrap" aria-label="Modèle 3D de l'oreille">
+    <div id="stage">
+      <div id="loader"><div>Chargement du modèle 3D…<div class="bar"><div id="loadbar"></div></div></div></div>
+      <div id="labels"></div>
+      <div id="tip" hidden></div>
+      <div class="stagectl">
+        <button class="tbtn" id="btnLabels" type="button" aria-pressed="true">Étiquettes</button>
+        <button class="tbtn" id="btnReset" type="button" title="Recadrer la vue de l'étape">Recadrer</button>
+      </div>
+      <div class="stagebar"><div class="legend" id="legend"></div></div>
+      <div id="cap" aria-live="polite"></div>
+    </div>
+  </section>
+  <section id="steps" aria-label="Texte"></section>
+</main>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script>window.MODEL_META={"anchors":{"processus_lateral":[43.064,-1.683,-6.576],"umbo":[40.266,-4.428,-6.434],"tete_marteau":[42.375,3.502,-6.532],"manche_marteau":[41.181,-2.877,-6.558],"corps_enclume":[41.972,1.724,-5.569],"branche_courte_enclume":[43.214,1.35,-1.23],"processus_lenticulaire":[40.794,-2.516,-4.56],"tete_etrier":[40.082,-1.735,-4.253],"platine_etrier":[37.181,-1.006,-3.614],"pars_flaccida":[43.484,-1.258,-6.295],"pars_tensa":[42.72,-4.636,-3.236],"aditus":[44.803,3.718,-5.925],"epitympan":[41.854,2.181,-3.462],"mesotympan":[39.522,-3.686,-5.372],"hypotympan":[38.796,-8.987,-7.979],"protympan":[39.574,-5.608,-10.754],"retrotympan":[39.857,-3.134,-0.692],"trompe_osseuse":[37.358,-10.042,-16.53],"antre":[43.057,5.259,0.245],"cellules_mastoidiennes":[50.184,0.811,6.163],"mae_osseux":[48.237,-2.394,-3.759],"isthme":[54.52,-1.894,-1.125],"mae_cartilagineux":[59.967,1.694,1.831],"pore_acoustique":[64.6,-0.1,0.6],"trompe_cartilagineuse":[32.774,-26.649,-31.406],"ostium_pharyngien":[30.53,-37.169,-38.561],"aur_helix":[94.278,10.599,24.756],"aur_lobule":[77.638,-17.546,-3.126],"aur_anthelix":[87.835,5.147,14.263],"aur_branche_sup_anthelix":[85.19,25.046,18.219],"aur_scapha":[89.149,15.172,22.992],"aur_fosse_triangulaire":[77.227,24.389,14.758],"aur_branche_inf_anthelix":[77.738,19.36,9.831],"aur_cymba":[71.814,11.506,13.405],"aur_cavum":[70.353,-0.563,9.923],"aur_racine_helix":[72.19,6.603,5.901],"aur_antitragus":[80.891,-6.184,0.162],"aur_tragus":[75.987,3.734,-6.543],"aur_incisure_intertragique":[71.202,-5.303,-5.732],"aur_face_mediale":[78.918,-5.402,13.58],"aur_helix_antsup":[82.935,31.156,9.393],"aur_face_mediale_sup":[81.824,30.915,25.229],"_tm_center":[42.023,-4.615,-6.173],"_tm_normal":[0.9254,-0.3566,-0.1285]}};</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+/* ---------------- Structures ---------------- */
+const SKIN='#d9b39b';
+const S={
+ tete:{n:'Tête (peau)',c:SKIN,g:'ctx'},
+ aur_helix:{n:'Hélix',c:'#e2574c',g:'aur'}, aur_helix_antsup:{n:'Hélix (partie antérosupérieure)',c:'#e2574c',g:'aur'},
+ aur_scapha:{n:'Scapha',c:'#9a6ee0',g:'aur'}, aur_anthelix:{n:'Anthélix',c:'#3f8fe0',g:'aur'},
+ aur_branche_sup_anthelix:{n:'Branche supérieure de l\'anthélix',c:'#2fb3a3',g:'aur'}, aur_branche_inf_anthelix:{n:'Branche inférieure de l\'anthélix',c:'#5cbf4f',g:'aur'},
+ aur_fosse_triangulaire:{n:'Fosse triangulaire',c:'#f0c43a',g:'aur'}, aur_cymba:{n:'Cymba de la conque',c:'#ec7fb3',g:'aur'},
+ aur_cavum:{n:'Cavum de la conque',c:'#56c3e8',g:'aur'}, aur_racine_helix:{n:'Racine de l\'hélix',c:'#b8652e',g:'aur'},
+ aur_tragus:{n:'Tragus',c:'#3d5ccc',g:'aur'}, aur_antitragus:{n:'Antitragus',c:'#c49ae8',g:'aur'},
+ aur_incisure_intertragique:{n:'Incisure intertragique',c:'#33383d',g:'aur'}, aur_lobule:{n:'Lobule',c:'#eba045',g:'aur'},
+ aur_face_mediale:{n:'Face médiale de l\'auricule',c:'#9aa3ab',g:'aur'}, aur_face_mediale_sup:{n:'Face médiale (partie supérieure)',c:'#9aa3ab',g:'aur'},
+ mae_osseux:{n:'MAE osseux',c:'#e3b54f',g:'ext'}, mae_cartilagineux_a:{n:'MAE fibrocartilagineux',c:'#ef8a6a',g:'ext'}, mae_cartilagineux_b:{n:'MAE fibrocartilagineux',c:'#ef8a6a',g:'ext'},
+ tympan_pars_tensa:{n:'Membrane tympanique (pars tensa)',c:'#d8cfae',g:'moy'}, tympan_pars_flaccida:{n:'Pars flaccida',c:'#f07b3f',g:'moy'},
+ marteau:{n:'Marteau (malleus)',c:'#e6b94b',g:'moy'}, enclume:{n:'Enclume (incus)',c:'#d98b47',g:'moy'}, etrier:{n:'Étrier (stapes)',c:'#c4644a',g:'moy'},
+ muscle_tenseur_tympan:{n:'Muscle tenseur du tympan',c:'#c9566e',g:'moy'}, muscle_stapedien:{n:'Muscle stapédien',c:'#e0708a',g:'moy'},
+ corde_tympan:{n:'Corde du tympan',c:'#ff8a1f',g:'moy'},
+ nerf_facial_1_labyrinthique:{n:'Nerf facial (1re portion, labyrinthique)',c:'#f7e06a',g:'nerf'}, nerf_facial_2_tympanique:{n:'Nerf facial (2e portion, tympanique)',c:'#f2c21b',g:'nerf'}, nerf_facial_3_mastoidien:{n:'Nerf facial (3e portion, mastoïdienne)',c:'#de9a0a',g:'nerf'},
+ epitympan:{n:'Récessus épitympanique (attique)',c:'#e8696b',g:'cav'}, mesotympan:{n:'Mésotympanum',c:'#41a9d8',g:'cav'}, hypotympan:{n:'Hypotympanum',c:'#5d6fd6',g:'cav'},
+ protympan:{n:'Protympanum',c:'#4cc28a',g:'cav'}, retrotympan:{n:'Rétrotympanum',c:'#eba23a',g:'cav'},
+ antre:{n:'Antre mastoïdien (et aditus)',c:'#a65fd4',g:'cav'}, cellules_mastoidiennes:{n:'Cellules mastoïdiennes',c:'#bfb3e6',g:'cav'},
+ trompe_osseuse:{n:'Trompe auditive (partie osseuse)',c:'#2e9e62',g:'cav'}, trompe_cartilagineuse:{n:'Trompe auditive (partie fibrocartilagineuse)',c:'#5dbb85',g:'cav'},
+ labyrinthe:{n:'Labyrinthe osseux (oreille interne)',c:'#b9a8e3',g:'int'}, fenetre_ronde:{n:'Fenêtre cochléaire (ronde)',c:'#2fc4b2',g:'int'}, nerf_vestibulocochleaire:{n:'Nerf vestibulocochléaire (VIII)',c:'#efe08a',g:'int'},
+ carotide_interne:{n:'Artère carotide interne',c:'#cf3f37',g:'vx'}, sinus_sigmoide_jugulaire:{n:'Sinus sigmoïde et bulbe jugulaire',c:'#3b6cc6',g:'vx'},
+ os_temporal:{n:'Os temporal (fragment, scanner)',c:'#eee4cf',g:'ctx'}
+};
+const G={
+ AUR:Object.keys(S).filter(k=>k.startsWith('aur_')),
+ HELIX:['aur_helix','aur_helix_antsup'], FMED:['aur_face_mediale','aur_face_mediale_sup'],
+ MAE:['mae_osseux','mae_cartilagineux_a','mae_cartilagineux_b'], MAEC:['mae_cartilagineux_a','mae_cartilagineux_b'],
+ TYM:['tympan_pars_tensa','tympan_pars_flaccida'], OSS:['marteau','enclume','etrier'],
+ CAV:['epitympan','mesotympan','hypotympan','protympan','retrotympan'], MAST:['antre','cellules_mastoidiennes'],
+ TROMPE:['trompe_osseuse','trompe_cartilagineuse'], VII:['nerf_facial_1_labyrinthique','nerf_facial_2_tympanique','nerf_facial_3_mastoidien'],
+ INT:['labyrinthe','fenetre_ronde','nerf_vestibulocochleaire'], VX:['carotide_interne','sinus_sigmoide_jugulaire'], MUS:['muscle_tenseur_tympan','muscle_stapedien']
+};
+const ex=(...a)=>a.flatMap(x=>Array.isArray(x)?x:(G[x]||[x]));
+const AUR_NOLOB=G.AUR.filter(k=>k!=='aur_lobule');
+
+/* views in model frame: +X lateral (right ear), +Y up, +Z posterior */
+const V={ lat:[1,.12,-.2], latA:[.78,.22,-.6], latP:[.8,.25,.58], sup:[.3,1,-.12], supL:[.75,.8,-.15], antInf:[.55,-.38,-.75], med:[-1,.18,-.15], over:[.85,.3,-.55], post:[.35,.3,1] };
+
+/* ---------------- Steps (texte) ---------------- */
+const STEPS=[
+/* ===== 0 ===== */
+{chap:'intro', title:'Vue d’ensemble', eyebrow:'Introduction',
+ body:`<p>L’<b>oreille externe</b> (auricule et méat acoustique externe) capte l’onde sonore et la conduit jusqu’à la <b>membrane tympanique</b>, qui la sépare de l’oreille moyenne. L’<b>oreille moyenne</b> est une cavité aérienne creusée dans l’os temporal : sa chaîne de trois osselets transmet les vibrations à l’<b>oreille interne</b>.</p>
+ <ul><li><span class="sw" style="--c:#e8913c"></span>Oreille externe</li><li><span class="sw" style="--c:#3a9fd6"></span>Oreille moyenne et annexes</li><li><span class="sw" style="--c:#9b86dc"></span>Oreille interne (repère)</li></ul>
+ <p class="note">Faites tourner le modèle (clic-glisser ou doigt), zoomez à la molette ou au pincement, survolez une structure pour la nommer. Les flèches du clavier font avancer les étapes ; « Présenter » ouvre le mode plein écran.</p>`,
+ focus:ex('AUR','MAE','TYM','OSS','CAV','MAST','TROMPE','INT'), ctx:{tete:.16},
+ tint:[[ex('AUR','MAE'),'#e8913c'],[ex('TYM','OSS','CAV','MAST','TROMPE'),'#3a9fd6'],[ex('INT'),'#9b86dc']],
+ op:{cellules_mastoidiennes:.55}, view:V.over, fit:['tete'], zoom:1.55,
+ legend:[['#e8913c','Oreille externe'],['#3a9fd6','Oreille moyenne'],['#9b86dc','Oreille interne']],
+ labels:[]},
+
+/* ===== Oreille externe ===== */
+{chap:'ext', title:'L’auricule : situation et forme', eyebrow:'Auricule',
+ body:`<p>L’<b>auricule</b> (pavillon) occupe la face latérale de la tête, en arrière de l’articulation temporomandibulaire et de la région parotidienne, en avant de la région mastoïdienne, sous la région temporale. Plus haute que large, aplatie transversalement, elle n’adhère que par le tiers antérieur de sa face médiale, au pourtour du méat acoustique externe ; ses deux tiers postérieurs sont libres.</p>
+ <div class="figs"><span>Longueur 50–82 mm</span><span>Moy. 65,5 mm ♂ · 62 mm ♀</span><span>Largeur 33–61 mm</span><span>Taille adulte vers 7–9 ans</span></div>
+ <p>Elle est faite d’une charpente de cartilage élastique couverte de peau, sauf le lobule, cutanéo-adipeux. Sa morphologie, héréditaire, varie tant d’un individu à l’autre qu’elle a pu servir à l’identification médicolégale.</p>`,
+ detail:`<p>Trois angles décrivent sa position : <b>céphaloconqual</b> ≈ 80° (plan temporomastoïdien / conque), <b>scaphoconqual</b> ≈ 100° (conque / scapha) et <b>céphalo-auriculaire</b> 25–45° (moyenne 30°). Son grand axe est incliné d’environ 15–20° en arrière de la verticale.</p><p>Repères : le point le plus haut de l’hélix s’aligne avec le pli palpébral supérieur, le bas du lobule avec le bord libre de l’aile du nez. L’ouverture de l’angle céphalo-auriculaire (jusqu’à 90°) traduit un défaut de plicature de l’anthélix et/ou une hypertrophie de conque : c’est l’oreille « décollée ».</p>`,
+ focus:G.AUR, tint:[[G.AUR,'#e3a684']], ctx:{tete:1}, view:V.lat, fit:G.AUR, zoom:1.12, legend:[['#e3a684','Auricule']],
+ labels:[['aur_helix','Auricule'],['aur_cavum','Conque → MAE'],['aur_lobule','Lobule']]},
+
+{chap:'ext', title:'Face latérale (1) : hélix, anthélix, scapha', eyebrow:'Auricule',
+ body:`<p>L’<b>hélix</b> est la saillie la plus périphérique : il naît dans la conque par sa <b>racine</b> (crus helicis), puis ourle les bords antérieur, supérieur et postérieur de l’auricule avant de s’effacer au niveau du lobule.</p>
+ <p>L’<b>anthélix</b>, saillie curviligne, s’interpose entre l’hélix et la conque. En haut, il se divise en deux <b>branches</b> (crura) qui limitent la <b>fosse triangulaire</b>. Entre hélix et anthélix court un sillon presque circulaire, la <b>scapha</b>.</p>`,
+ detail:`<p>Variations : hélix bien ourlé, plat, à bord concave ou recouvrant la scapha ; <b>tubercule auriculaire</b> (de Darwin) sur le bord postérosupérieur de l’hélix, à distinguer de l’<b>apex</b> inconstant, saillie pointue comparée à l’oreille de certains singes.</p><p>Un défaut de plicature de l’anthélix, souvent associé à un défaut d’enfouissement de la conque, donne l’oreille « décollée », motif fréquent d’otoplastie.</p>`,
+ focus:ex('HELIX','aur_racine_helix','aur_anthelix','aur_branche_sup_anthelix','aur_branche_inf_anthelix','aur_scapha','aur_fosse_triangulaire'),
+ ctx:{tete:1, _aur:1}, view:V.lat, fit:G.AUR, zoom:1.12,
+ tint:[[G.HELIX,'#e2574c']],
+ labels:[['aur_helix','Hélix'],['aur_racine_helix','Racine de l’hélix'],['aur_anthelix','Anthélix'],['aur_branche_sup_anthelix','Branche supérieure'],['aur_branche_inf_anthelix','Branche inférieure'],['aur_fosse_triangulaire','Fosse triangulaire'],['aur_scapha','Scapha']]},
+
+{chap:'ext', title:'Face latérale (2) : conque, tragus, lobule', eyebrow:'Auricule',
+ body:`<p>La <b>conque</b> est l’excavation centrale, large et profonde, limitée en avant par le tragus, en arrière par l’anthélix et l’antitragus. La racine de l’hélix la divise en <b>cymba</b> (en haut) et <b>cavum</b> (en bas), au fond duquel s’ouvre le méat acoustique externe.</p>
+ <p>Le <b>tragus</b> est un petit opercule triangulaire en avant de la conque ; l’<b>antitragus</b>, petite saillie au bas de l’anthélix, lui fait face en bas et en arrière, séparé de lui par l’<b>incisure intertragique</b>. Le <b>lobule</b>, repli cutanéo-graisseux sans cartilage, termine l’auricule en bas.</p>`,
+ detail:`<p>Le lobule est libre (pendulaire) ou attaché ; le caractère pendulaire se transmet sur un mode mendélien dominant. Le <b>signe de Frank</b>, pli oblique du lobule partant de l’incisure intertragique, traduirait surtout un vieillissement cutané et serait un facteur de risque cardiovasculaire mineur. Le tragus peut porter un tubercule sus-tragien (aspect bituberculé).</p>`,
+ focus:['aur_cymba','aur_cavum','aur_racine_helix','aur_tragus','aur_antitragus','aur_incisure_intertragique','aur_lobule'],
+ ctx:{tete:1,_aur:1}, view:V.lat, fit:G.AUR, zoom:1.12,
+ labels:[['aur_cymba','Cymba'],['aur_cavum','Cavum'],['aur_racine_helix','Racine de l’hélix'],['aur_tragus','Tragus'],['aur_antitragus','Antitragus'],['aur_incisure_intertragique','Incisure intertragique'],['aur_lobule','Lobule']]},
+
+{chap:'ext', title:'Face médiale, variations et malformations', eyebrow:'Auricule',
+ body:`<p>La <b>face médiale</b> reproduit en négatif les reliefs de la face latérale (sauf le tragus). Le <b>sillon auriculaire</b> la partage en une partie postérieure libre et une partie antérieure adhérente, elliptique (4–5 cm × 2,5 cm), qui répond à l’orifice du MAE et à la partie antérieure de la mastoïde.</p>
+ <div class="clin"><b>En pratique</b>Les malformations de l’auricule ne sont pas rares. Leur découverte impose de rechercher une surdité congénitale, par atteinte associée de l’oreille moyenne ou interne.</div>`,
+ detail:`<p><b>Microtie</b> (8 à 17 pour 10 000 naissances), en quatre stades : I, auricule plus petite mais d’aspect presque normal ; II, bourrelet chondrocutané vertical où les principaux reliefs restent identifiables ; III, bourrelet sans relief identifiable ; IV, <b>anotie</b>. Elle s’associe à une sténose voire une agénésie du MAE.</p><p>Malformations mineures : fistules préhélicéennes (les plus fréquentes, 0,2 à 5 % des naissances), enchondromes prétragiens (1 à 5 ‰), <b>cryptotie</b> (partie supérieure de l’hélix enfouie sous la peau temporale), <b>oreille de faune</b> (Stahl), auricule du syndrome <b>CHARGE</b> (sans lobule, bas implantée, « en cornet »).</p>`,
+ focus:G.FMED, ctx:{tete:1,_aur:1}, view:[.25,.2,1], fit:G.AUR, zoom:1.1,
+ labels:[['aur_face_mediale','Face médiale (partie libre)'],['aur_helix','Hélix']]},
+
+{chap:'ext', title:'Cartilage, ligaments et muscles', eyebrow:'Auricule',
+ body:`<p>L’auricule est soutenue par une <b>lame unique de cartilage élastique</b> (collagène de type II et fibres élastiques), mince et souple, qui dessine tous ses reliefs sauf le lobule. Le périchondre adhère intimement à la peau sur la face latérale ; un peu de graisse sous-cutanée existe sur la face médiale.</p>
+ <p>Des <b>ligaments</b> (3 extrinsèques vers l’os temporal, 7 intrinsèques) et des <b>muscles</b> rudimentaires (auriculaires antérieur, supérieur et postérieur ; muscles intrinsèques) complètent l’appareil. Tous ces muscles sont innervés par le <b>nerf facial</b>.</p>
+ <div class="clin"><b>En pratique</b>L’adhérence du périchondre à la peau explique que l’othématome soit plus fréquent après un traumatisme de la face latérale.</div>`,
+ detail:`<p>Deux reliefs cartilagineux ne se voient pas en surface : l’<b>épine de l’hélix</b>, au-dessus du tragus, et la <b>queue de l’hélix</b>, séparée de l’anthélix par la fissure antitragohélicine.</p><p>Voies d’abord de l’oreille moyenne : <b>endaurale</b> (incisure antérieure, entre racine de l’hélix et tragus ; section des muscles et ligaments auriculaires antérieur et supérieur, à reconstituer pour éviter une sténose du pore acoustique) et <b>rétro-auriculaire</b> (section du muscle auriculaire postérieur, à reconstituer pour éviter une oreille « décollée »).</p>`,
+ focus:G.AUR, tint:[[AUR_NOLOB,'#8fc6d8'],[['aur_lobule'],'#f0cf8e']], ctx:{tete:1}, view:V.latP, fit:G.AUR, zoom:1.1,
+ legend:[['#8fc6d8','Charpente cartilagineuse'],['#f0cf8e','Lobule (sans cartilage)']],
+ labels:[['aur_anthelix','Cartilage élastique'],['aur_lobule','Lobule : peau et graisse']]},
+
+{chap:'ext', title:'Innervation sensitive et vaisseaux', eyebrow:'Auricule',
+ body:`<p>L’innervation sensitive de l’auricule est partagée entre quatre territoires :</p>
+ <ul><li><span class="sw" style="--c:#21a89b"></span><b>Nerf auriculotemporal</b> (V3) : tragus, partie antérosupérieure de l’hélix.</li>
+ <li><span class="sw" style="--c:#8467d4"></span><b>Nerf grand auriculaire</b> (C2–C3) : lobule, face médiale et partie postéro-inférieure de la face latérale.</li>
+ <li><span class="sw" style="--c:#f0a33a"></span><b>Zone de Ramsay Hunt</b> : nerf intermédiaire (VII bis) et rameau auriculaire du vague (X) ; conque, racine de l’hélix, fosse triangulaire, partie antérieure de l’anthélix, et parois postérieure et inférieure du MAE.</li>
+ <li><span class="sw" style="--c:#4f8fd6"></span><b>Nerf petit occipital</b> (C2) : partie supérieure de la face médiale.</li></ul>
+ <div class="clin"><b>En pratique</b>Le zona du ganglion géniculé donne une éruption vésiculeuse dans la zone de Ramsay Hunt. Les connexions avec IX et X expliquent l’otalgie réflexe (angine, pathologie dentaire, cancer de l’oropharynx).</div>`,
+ detail:`<p><b>Artères</b> : en avant, branches auriculaires antérieures de l’artère temporale superficielle ; en arrière, branche auriculaire de l’artère auriculaire postérieure, qui contourne l’hélix et perfore le cartilage (leur cisaillement explique l’othématome). Une arcade anastomotique hélicéenne relie les deux réseaux : c’est la base des lambeaux locaux de reconstruction.</p><p><b>Veines</b> : temporale superficielle en avant, auriculaire postérieure vers la jugulaire externe en arrière. <b>Lymphatiques</b> : quatre zones de drainage vers les nœuds parotidiens préauriculaires et infra-auriculaires ; une tumeur cutanée métastatique de l’auricule impose souvent un évidement cervicoparotidien.</p><p>Les territoires représentés sont schématiques : ils se chevauchent et varient d’un sujet à l’autre.</p>`,
+ focus:G.AUR, ctx:{tete:1}, view:[.85,.18,.38], fit:G.AUR, zoom:1.1,
+ tint:[[['aur_tragus','aur_helix_antsup','aur_branche_sup_anthelix'],'#21a89b'],[['aur_cavum','aur_cymba','aur_racine_helix','aur_fosse_triangulaire','aur_branche_inf_anthelix','aur_incisure_intertragique'],'#f0a33a'],[['aur_lobule','aur_antitragus','aur_helix','aur_scapha','aur_anthelix','aur_face_mediale'],'#8467d4'],[['aur_face_mediale_sup'],'#4f8fd6']],
+ legend:[['#21a89b','N. auriculotemporal (V3)'],['#f0a33a','Zone de Ramsay Hunt (VII bis, X)'],['#8467d4','N. grand auriculaire (C2–C3)'],['#4f8fd6','N. petit occipital (C2)']],
+ labels:[['aur_tragus','V3'],['aur_cavum','Ramsay Hunt'],['aur_lobule','Grand auriculaire']]},
+
+{chap:'ext', title:'Le méat acoustique externe', eyebrow:'Méat acoustique externe',
+ body:`<p>Le <b>méat acoustique externe</b> (MAE) est un canal ostéo-fibro-cartilagineux flexueux d’environ 25 mm, du pore acoustique externe (au fond du cavum de la conque) jusqu’à la membrane tympanique. Oblique en avant et en dedans, il s’incline vers le bas dans sa partie terminale. L’<b>isthme</b>, son rétrécissement, siège à l’union des trois quarts externes et du quart interne.</p>
+ <ul><li><span class="sw" style="--c:#ef8a6a"></span><b>Tiers externe fibrocartilagineux</b> (≈ 8 mm) : gouttière cartilagineuse en bas, gouttière fibreuse en haut ; il est mobile.</li>
+ <li><span class="sw" style="--c:#e3b54f"></span><b>Deux tiers internes osseux</b> (≈ 16 mm) : os tympanal en avant et en bas, écaille du temporal en haut et en arrière.</li></ul>
+ <div class="figs"><span>Paroi postéro-sup. 25 mm</span><span>Paroi antéro-inf. 31 mm</span><span>Ø vertical 10 → 8 mm</span><span>Ø antéropost. 7–9 → 4–5 mm</span></div>
+ <div class="clin"><b>En pratique</b>Tirer l’auricule en haut et en arrière aligne les segments cartilagineux et osseux pour l’otoscopie.</div>`,
+ detail:`<p>Sur une coupe transversale, le MAE décrit deux coudes (en avant, puis en arrière, puis de nouveau en avant) ; sur une coupe frontale, il s’incline vers le bas et le dedans. Au fond, la paroi inférieure forme avec le tympan un angle de 30°, le « sinus » du MAE. Le cartilage présente deux incisures (de Santorini ou Duverney) ; la gouttière fibreuse s’attache à l’épine supraméatique (de Henle).</p><p><b>Enfant de moins de 2 ans</b> : le MAE osseux se réduit à l’anneau tympanal ouvert en haut, sans toit osseux ; le tympan est plus horizontal ; le foramen de Huschke, orifice du plancher, se ferme vers 2 ans ; le nerf facial émerge juste sous la peau.</p>
+ <p class="note">Modèle : MAE recalé depuis la bibliothèque OpenEar ; le raccord avec la conque est modélisé.</p>`,
+ focus:ex('MAE','TYM'), tint:[[G.MAEC,'#ef8a6a'],[['mae_osseux'],'#e3b54f']], ctx:{tete:.05,_aur:.1}, op:{mae_osseux:.9,mae_cartilagineux_a:.9,mae_cartilagineux_b:.9},
+ view:[.3,1,-.12], fit:ex('MAE','TYM'), zoom:1.15,
+ labels:[['mae_osseux','MAE osseux'],['mae_cartilagineux','MAE fibrocartilagineux'],['isthme','Jonction / isthme'],['pore_acoustique','Pore acoustique externe'],['tympan_pars_tensa','Membrane tympanique']]},
+
+{chap:'ext', title:'Rapports du méat acoustique externe', eyebrow:'Méat acoustique externe',
+ body:`<ul><li><b>En avant</b> : l’articulation temporomandibulaire (le condyle refoule le méat cartilagineux bouche fermée) et un prolongement de la parotide. Une otalgie peut révéler une pathologie de l’ATM.</li>
+ <li><b>En arrière</b> : les cellules mastoïdiennes et, en dedans, la 3e portion du nerf facial.</li>
+ <li><b>En haut</b> : l’étage moyen de la base du crâne ; seule l’écaille le sépare de la dure-mère temporale.</li>
+ <li><b>En bas</b> : la loge parotidienne, où l’on repère le tronc du nerf facial (1 à 2 mm sous la fissure tympanomastoïdienne).</li></ul>
+ <div class="clin"><b>En pratique</b>La paroi postérieure, fraisée lors des tympanoplasties « en technique ouverte », expose le nerf facial.</div>`,
+ detail:`<p><b>Innervation sensitive</b> : partie antérieure par le nerf auriculotemporal (V3) ; partie postérieure par les nerfs facial, glossopharyngien et vague (rameau auriculaire du X, anse de Haller). La stimulation de la peau du MAE peut provoquer une toux réflexe pendant l’otoscopie.</p><p><b>Vascularisation</b> : artères temporale superficielle et auriculaire postérieure, auxquelles s’ajoute pour le MAE osseux l’artère tympanique antérieure (artère maxillaire, via la fissure pétrotympanique).</p>`,
+ focus:ex('MAE','cellules_mastoidiennes','nerf_facial_3_mastoidien','TYM'), tint:[[G.MAE,'#e3b54f']], op:{cellules_mastoidiennes:.5},
+ ctx:{tete:.08,_aur:.22}, view:[.55,.55,.62], fit:ex('MAE','cellules_mastoidiennes'), zoom:1.2,
+ labels:[['mae_osseux','MAE'],['cellules_mastoidiennes','Cellules mastoïdiennes (en arrière)'],['nerf_facial_3_mastoidien','N. facial, 3e portion'],['@atm','ATM (en avant)'],['@parotide','Parotide (en bas)'],['@dure','Dure-mère temporale (en haut)']]},
+
+{chap:'ext', title:'Revêtement cutané et physiologie', eyebrow:'Méat acoustique externe',
+ body:`<p>La peau du MAE prolonge celle de l’auricule et forme la couche externe du tympan. Dans la portion <b>fibrocartilagineuse</b>, épaisse (≈ 1 mm), elle porte des poils et 1 000 à 2 000 <b>glandes cérumineuses</b> (sudoripares apocrines) qui, avec les glandes sébacées, produisent le <b>cérumen</b> : protection mécanique, lubrification, action antibactérienne (pH acide). Dans la portion <b>osseuse</b>, elle est très fine (≈ 0,2 mm), sans annexes, adhérente au périoste.</p>
+ <p>L’oreille externe protège l’oreille moyenne et <b>amplifie</b> certaines fréquences : le MAE, tube semi-fermé, résonne vers 2,7 kHz ; la conque, vers 5 kHz. La double voie conque / hélix–anthélix crée un délai de 0,2 ms utile à la localisation verticale des sons.</p>
+ <div class="figs"><span>Résonance MAE ≈ 2,7 kHz</span><span>Gain max ≈ 15 dB</span><span>Conque ≈ 5 kHz</span><span>Hélix ≈ 3,5 kHz</span></div>`,
+ detail:`<p>Le cérumen est éliminé spontanément par la migration de l’épithélium et les mouvements de mastication. Un pH plus alcalin chez le diabétique favorise <i>Pseudomonas aeruginosa</i>, agent de l’otite externe nécrosante. Les exostoses du MAE osseux (plongeurs, surfeurs) seraient favorisées par la faible isolation thermique de cette peau fine. La vulnérabilité autour de 4 kHz des sujets exposés au bruit s’explique en partie par cette amplification.</p>`,
+ focus:ex('MAE','aur_cavum','aur_cymba'), tint:[[G.MAEC,'#ef8a6a'],[['mae_osseux'],'#e3b54f'],[['aur_cavum','aur_cymba'],'#56c3e8']], ctx:{tete:.05,_aur:.12}, op:{mae_osseux:.9,mae_cartilagineux_a:.9,mae_cartilagineux_b:.9},
+ view:[.55,.75,-.35], fit:ex('MAE','aur_cavum'), zoom:1.15,
+ labels:[['mae_cartilagineux','Peau épaisse, poils, glandes cérumineuses'],['mae_osseux','Peau fine (0,2 mm), sans annexes'],['aur_cavum','Conque : résonance ≈ 5 kHz']]},
+
+/* ===== Oreille moyenne ===== */
+{chap:'moy', title:'L’os temporal, contenant de l’oreille moyenne', eyebrow:'Oreille moyenne',
+ body:`<p>L’oreille moyenne est une <b>cavité aérienne</b> creusée dans l’os temporal, issu de la soudure de trois pièces :</p>
+ <ul><li>la partie <b>pétreuse</b> (rocher), pyramide qui contient l’oreille interne et dans laquelle l’oreille moyenne est creusée ;</li><li>la partie <b>squameuse</b> (écaille) ;</li><li>la partie <b>tympanique</b> (os tympanal), gouttière qui forme l’essentiel du MAE osseux.</li></ul>
+ <p>Écaille et os tympanal forment le « couvercle » latéral de la cavité. Chez l’adulte, seules des fissures témoignent de ces trois pièces.</p>
+ <p class="note">Le fragment osseux affiché est la surface d’un vrai scanner de rocher ; il est volontairement estompé à distance de la caisse.</p>`,
+ detail:`<p>La fissure tympanosquameuse (pétrotympanosquameuse, ancienne scissure de Glaser) partage la fosse mandibulaire. Sur son segment pétrotympanique s’ouvrent deux orifices : le plus latéral pour l’artère tympanique antérieure et le ligament antérieur du marteau, le plus médial (canal de Huguier) pour la corde du tympan. Le tegmen tympani, mince toit de la caisse, appartient au rocher.</p>`,
+ focus:['os_temporal'], ctx:{tete:.06,_cav:.75,marteau:1,enclume:1,etrier:1,labyrinthe:.9,mae_osseux:.35}, op:{os_temporal:.62},
+ view:V.lat, fit:['os_temporal'], zoom:1.05,
+ labels:[['os_temporal','Os temporal (rocher)'],['mesotympan','Caisse du tympan'],['labyrinthe','Labyrinthe dans le rocher'],['mae_osseux','MAE osseux']]},
+
+{chap:'moy', title:'Un système aérien : mastoïde, caisse, trompe', eyebrow:'Oreille moyenne',
+ body:`<p>L’os temporal est creusé de cavités aériennes qui communiquent toutes, alignées d’arrière en avant et de dehors en dedans selon l’<b>axe aérien</b> (≈ 40° par rapport à l’axe sagittal) :</p>
+ <ul><li><span class="sw" style="--c:#a65fd4"></span>les <b>annexes mastoïdiennes</b> : antre et cellules ;</li><li><span class="sw" style="--c:#41a9d8"></span>la <b>caisse du tympan</b>, qui contient les osselets ;</li><li><span class="sw" style="--c:#2e9e62"></span>la <b>trompe auditive</b>, vers le rhinopharynx.</li></ul>
+ <p>L’<b>axe sensoriel</b>, qui passe par les méats acoustiques externe et interne, croise l’axe aérien au niveau de la caisse, véritable carrefour de l’oreille.</p>`,
+ detail:`<p>L’<b>antre</b>, cellule principale et constante, présente dès la naissance, se projette en surface dans un carré d’1 cm sous la ligne temporale, en arrière de l’épine supraméatique (zone criblée). Rapports : tegmen antri et dure-mère en haut, canal semi-circulaire latéral en dedans, sinus sigmoïde en arrière.</p><p>Les cellules se groupent autour de l’antre : périantrales, sous-antrales, de la pointe (mastoïdite de Bezold, fusant dans la gaine du sterno-cléido-mastoïdien), intersinuso-durales de Trautmann, rétrosinusiennes. Selon la pneumatisation, la mastoïde est <b>pneumatique</b> (comme ce spécimen), <b>diploïque</b>, <b>mixte</b> ou <b>éburnée</b> (sclérose inflammatoire chronique).</p>`,
+ focus:ex('MAST','CAV','TROMPE'), tint:[[G.CAV,'#41a9d8'],[['cellules_mastoidiennes'],'#c8b9ee']], op:{cellules_mastoidiennes:.55},
+ ctx:{tete:.06,marteau:1,enclume:1,etrier:1,mae_osseux:.3}, view:V.supL, fit:ex('MAST','CAV','TROMPE'), zoom:1.05,
+ labels:[['antre','Antre'],['cellules_mastoidiennes','Cellules mastoïdiennes'],['mesotympan','Caisse du tympan'],['trompe_osseuse','Trompe osseuse'],['ostium_pharyngien','Vers le rhinopharynx']]},
+
+{chap:'moy', title:'La trompe auditive', eyebrow:'Oreille moyenne',
+ body:`<p>La <b>trompe auditive</b> relie la paroi antérieure de la caisse à la paroi latérale du rhinopharynx. Son segment <b>osseux</b>, postérolatéral (11–12 mm, un tiers de la longueur), est creusé dans l’os temporal et correspond au protympanum ; le segment <b>fibrocartilagineux</b>, antéromédial, en forme les deux tiers restants.</p>
+ <p>L’orifice tympanique, en entonnoir, mesure environ 5 mm sur 3 mm. En dedans, la trompe osseuse n’est séparée du <b>canal carotidien</b> que par une mince lame, parfois déhiscente. Au-dessus chemine le <b>muscle tenseur du tympan</b> : les deux canaux superposés forment le canal musculotubaire.</p>
+ <p class="note">Le segment fibrocartilagineux du modèle est schématique : il sort du champ du scanner.</p>`,
+ focus:ex('TROMPE','protympan','muscle_tenseur_tympan','carotide_interne'), ctx:{tete:.06,mesotympan:.35,epitympan:.25,hypotympan:.3,marteau:1,enclume:1,etrier:1},
+ view:[.6,-.15,-.8], fit:ex('TROMPE','protympan','mesotympan'), zoom:1.15,
+ labels:[['trompe_osseuse','Partie osseuse'],['trompe_cartilagineuse','Partie fibrocartilagineuse'],['ostium_pharyngien','Ostium pharyngien'],['protympan','Protympanum'],['muscle_tenseur_tympan','Tenseur du tympan'],['carotide_interne','Carotide interne']]},
+
+{chap:'moy', title:'La membrane tympanique', eyebrow:'Paroi latérale',
+ body:`<p>La <b>membrane tympanique</b> mesure environ 10 mm de haut, 9 mm de large et 0,05 à 0,09 mm d’épaisseur. Elle regarde en avant, en bas et en dehors, avec une inclinaison de 45° sur l’horizontale chez l’adulte (30–35° à la naissance).</p>
+ <div class="figs"><span>10 × 9 mm</span><span>e = 0,05–0,09 mm</span><span>≈ 65 mm²</span><span>45° chez l’adulte</span></div>
+ <p>Elle compte trois couches : épithéliale (en continuité avec la peau du MAE), fibreuse et muqueuse. La <b>pars tensa</b>, fibro-élastique, forme un entonnoir dont le sommet, l’<b>ombilic</b>, répond à l’extrémité du manche du marteau, en retrait de 2 mm ; le manche se voit par transparence (strie malléaire) jusqu’à la proéminence du processus latéral. Au-dessus des ligaments tympanomalléaires, la <b>pars flaccida</b> (membrane de Shrapnell), moins rigide, ferme l’espace de Prussak.</p>`,
+ detail:`<p>La couche fibreuse associe des fibres radiées (de l’anneau au manche), circulaires (autour de l’ombilic), paraboliques et semi-lunaires. À la périphérie, elle s’épaissit en <b>anneau fibrocartilagineux</b> (bourrelet de Gerlach), enchâssé dans le sillon tympanique de l’os tympanal. Cet anneau est incomplet en haut : entre les épines tympaniques s’ouvre l’<b>incisure tympanique</b> (de Rivinus), où s’insère la pars flaccida.</p>`,
+ focus:ex('TYM','marteau'), tint:[[['marteau'],'#e6b94b']], op:{tympan_pars_tensa:.72,tympan_pars_flaccida:.9}, ctx:{tete:.04,enclume:.6,etrier:.6},
+ view:'tm', fit:G.TYM, zoom:1.0,
+ labels:[['pars_tensa','Pars tensa'],['pars_flaccida','Pars flaccida'],['umbo','Ombilic (umbo)'],['processus_lateral','Proéminence malléaire'],['manche_marteau','Strie malléaire']]},
+
+{chap:'moy', title:'La caisse du tympan et ses étages', eyebrow:'Caisse du tympan',
+ body:`<p>La <b>caisse du tympan</b> est une cavité parallélépipédique irrégulière à six parois, tapissée d’une muqueuse de type respiratoire : environ 15 mm de long, 15 mm de haut en arrière et 7 mm en avant, 3 mm de profondeur au centre et 6 mm à la périphérie.</p>
+ <ul><li><span class="sw" style="--c:#e8696b"></span>En haut, le <b>récessus épitympanique</b> (attique), environ un tiers du volume : tête du marteau, corps et branche courte de l’enclume. Il communique en arrière avec l’antre par l’aditus.</li>
+ <li>En bas, l’<b>atrium</b> : le <span class="sw" style="--c:#41a9d8"></span><b>mésotympanum</b> en regard du tympan, entouré du <span class="sw" style="--c:#4cc28a"></span><b>protympanum</b> en avant, de l’<span class="sw" style="--c:#5d6fd6"></span><b>hypotympanum</b> en bas et du <span class="sw" style="--c:#eba23a"></span><b>rétrotympanum</b> en arrière.</li></ul>`,
+ detail:`<p>À la jonction des deux étages, la caisse se rétrécit à 2 mm entre le linteau neuromusculaire (2e portion du canal facial, canal du tenseur) et la partie cupulaire de l’écaille. Les osselets, leurs ligaments et des plis muqueux complètent un véritable <b>diaphragme tympanique</b> (Proctor), percé de deux isthmes : antérieur (entre tendon du tenseur et étrier) et postérieur. L’attique est cloisonné en attique externe (avec l’espace de Prussak, sous la pars flaccida), attique interne et récessus épitympanique antérieur.</p>
+ <p class="note">Les limites des étages sont tracées sur le moulage par projection du cadre tympanal : c’est une approximation.</p>`,
+ focus:ex('CAV'), op:{epitympan:.82,mesotympan:.72,hypotympan:.85,protympan:.85,retrotympan:.85}, ctx:{tete:.04,marteau:1,enclume:1,etrier:1,tympan_pars_tensa:.12},
+ view:V.lat, fit:G.CAV, zoom:1.15,
+ labels:[['epitympan','Épitympanum (attique)'],['mesotympan','Mésotympanum'],['hypotympan','Hypotympanum'],['protympan','Protympanum'],['retrotympan','Rétrotympanum']]},
+
+{chap:'moy', title:'Paroi médiale (labyrinthique)', eyebrow:'Caisse du tympan',
+ body:`<p>Taillée dans le seul rocher, la paroi médiale est partagée en deux étages par le <b>linteau neuromusculaire</b> : canal du tenseur du tympan en avant, <b>2e portion du canal facial</b> en arrière.</p>
+ <ul><li>Au centre, le <b>promontoire</b>, saillie lisse (7–8 × 5–6 mm) du premier tour de spire de la cochlée.</li>
+ <li>En haut et en arrière, la <b>fenêtre vestibulaire</b> (ovale, 3 × 1,5 mm), fermée par la platine de l’étrier.</li>
+ <li>En bas et en arrière, la <b>fenêtre cochléaire</b> (ronde, 2–3 mm), fermée par la membrane tympanique secondaire.</li>
+ <li>Au-dessus, la saillie du <b>canal semi-circulaire latéral</b>, excellent repère chirurgical ; en avant, le <b>processus cochléariforme</b>, poulie du tendon du tenseur.</li></ul>
+ <div class="clin"><b>En pratique</b>Les porte-électrodes des implants cochléaires sont introduits par la fenêtre ronde. La paroi du canal facial au-dessus de la fenêtre ovale est mince, parfois déhiscente.</div>`,
+ detail:`<p>Le nerf tympanique (de Jacobson, branche du IX) pénètre par le canal tympanique sous le promontoire, qu’il parcourt de bas en haut en passant en avant de la fenêtre ronde, avec l’artère tympanique inférieure. Le linteau neuromusculaire mesure environ 11 mm et fait un angle de 37° avec les plans sagittal et horizontal.</p>`,
+ focus:ex('labyrinthe','fenetre_ronde','etrier','nerf_facial_2_tympanique','muscle_tenseur_tympan'), tint:[[['labyrinthe'],'#b9a8e3']],
+ ctx:{tete:.04,marteau:.35,enclume:.35,mesotympan:.14}, view:[1,.3,.05], fit:ex('labyrinthe','etrier','fenetre_ronde','mesotympan'), zoom:1.2,
+ labels:[['@promontoire','Promontoire'],['platine_etrier','Fenêtre vestibulaire (platine)'],['fenetre_ronde','Fenêtre cochléaire'],['nerf_facial_2_tympanique','Canal facial (2e portion)'],['@csc','Canal semi-circulaire latéral'],['@cochleariforme','Processus cochléariforme']]},
+
+{chap:'moy', title:'Parois antérieure et inférieure', eyebrow:'Caisse du tympan',
+ body:`<p>Paroi <b>antérieure</b> (carotidienne) : en haut, le canal du muscle tenseur du tympan ; au milieu, l’ostium tympanique de la trompe ; en bas, une lame osseuse mince, perforée de pertuis vasculonerveux, la sépare de l’<b>artère carotide interne</b>.</p>
+ <p>Paroi <b>inférieure</b> (jugulaire) : plancher de la caisse, situé sous le niveau du MAE, ce qui crée l’hypotympanum. Elle forme le toit du <b>bulbe de la veine jugulaire interne</b>, souvent en dôme, parfois déhiscent avec saillie du bulbe dans la caisse.</p>
+ <div class="clin"><b>En pratique</b>Une carotide ectopique traversant la caisse peut simuler un paragangliome ; une paroi carotidienne déhiscente peut donner un syndrome de troisième fenêtre.</div>`,
+ focus:ex('carotide_interne','sinus_sigmoide_jugulaire','hypotympan','protympan','trompe_osseuse','muscle_tenseur_tympan'),
+ op:{sinus_sigmoide_jugulaire:.85}, ctx:{tete:.04,mesotympan:.3,marteau:1,enclume:1,etrier:1}, view:V.antInf, fit:ex('carotide_interne','hypotympan','protympan','mesotympan'), zoom:1.2,
+ labels:[['carotide_interne','Carotide interne'],['sinus_sigmoide_jugulaire','Bulbe jugulaire / sinus sigmoïde'],['hypotympan','Hypotympanum'],['protympan','Ostium tympanique de la trompe'],['muscle_tenseur_tympan','Canal du tenseur']]},
+
+{chap:'moy', title:'Parois postérieure et supérieure', eyebrow:'Caisse du tympan',
+ body:`<p>Paroi <b>postérieure</b> (mastoïdienne), la plus haute (≈ 14 mm). En haut, l’<b>aditus ad antrum</b>, triangulaire (4 mm), fait communiquer l’attique avec l’antre ; à son plancher, la fosse de l’incus reçoit la branche courte de l’enclume. En bas, le <b>rétrotympanum</b> s’organise autour de l’<b>éminence pyramidale</b>, d’où sort le tendon du muscle stapédien : en dehors, le <b>récessus facial</b> ; en dedans, le <b>sinus tympani</b>, site fréquent de cholestéatome.</p>
+ <p>Paroi <b>supérieure</b> (tegmentale) : le <b>tegmen tympani</b>, mince dans ses deux tiers postérieurs, parfois déhiscent (méningocèle), sépare la caisse de la dure-mère du lobe temporal.</p>`,
+ detail:`<p>La 3e portion du nerf facial descend dans le « mur du facial » (massif de Gellé), en arrière du cadre tympanal : son coude est à environ 17 mm de la corticale mastoïdienne, le foramen stylomastoïdien à 13 mm. Le sinus tympani est classé par Marchioni en types A (20 %), B (20 %) et C (60 %, profond et étroit, difficile à explorer). Le rétrotympanum, en retrait du sillon tympanique, s’explore mieux à l’endoscope.</p>`,
+ focus:ex('retrotympan','antre','epitympan','muscle_stapedien','nerf_facial_2_tympanique','nerf_facial_3_mastoidien','enclume'),
+ op:{epitympan:.6,antre:.85,retrotympan:.9}, ctx:{tete:.04,mesotympan:.25,marteau:1,etrier:1}, view:V.latP, fit:ex('retrotympan','antre','epitympan','nerf_facial_3_mastoidien'), zoom:1.25,
+ labels:[['aditus','Aditus ad antrum'],['antre','Antre'],['retrotympan','Rétrotympanum'],['@pyramidale','Éminence pyramidale'],['nerf_facial_3_mastoidien','N. facial (3e portion)'],['branche_courte_enclume','Branche courte (fosse de l’incus)']]},
+
+{chap:'moy', title:'Les osselets', eyebrow:'Contenu de la caisse',
+ body:`<p>La <b>chaîne ossiculaire</b> relie la membrane tympanique à la fenêtre vestibulaire.</p>
+ <ul><li><span class="sw" style="--c:#e6b94b"></span><b>Marteau</b> : le plus externe et le plus long (7–9 mm). Tête dans l’attique, col, <b>manche</b> inclus dans la membrane jusqu’à l’ombilic ; processus latéral et antérieur.</li>
+ <li><span class="sw" style="--c:#d98b47"></span><b>Enclume</b> : le plus lourd (25 mg). Corps articulé avec la tête du marteau, <b>branche courte</b> logée dans la fosse de l’incus, <b>branche longue</b> terminée par le processus lenticulaire.</li>
+ <li><span class="sw" style="--c:#c4644a"></span><b>Étrier</b> : le plus petit (3,5 mm, 2 mg). Tête, branches antérieure et postérieure, <b>platine</b> dans la fenêtre vestibulaire.</li></ul>`,
+ detail:`<p><b>Articulations</b> : incudomalléaire (diarthrose avec ménisque, qui tend à s’ankyloser après la puberté), incudostapédienne (énarthrose restant mobile, fragile, luxée lors des traumatismes crâniens) et syndesmose tympanostapédienne par le <b>ligament annulaire</b>, plus lâche en avant (d’où une mobilité plus grande de la partie antérieure de la platine). Le manche du marteau fait un angle de 135° avec l’axe tête–col ; la branche longue de l’enclume fait 100° avec la branche courte.</p>`,
+ focus:G.OSS, ctx:{tete:.03,tympan_pars_tensa:.1}, view:[-.55,.6,-.58], fit:G.OSS, zoom:1.15,
+ labels:[['tete_marteau','Tête du marteau'],['manche_marteau','Manche'],['processus_lateral','Processus latéral'],['corps_enclume','Corps de l’enclume'],['branche_courte_enclume','Branche courte'],['processus_lenticulaire','Processus lenticulaire'],['tete_etrier','Tête de l’étrier'],['platine_etrier','Platine']]},
+
+{chap:'moy', title:'Muscles et ligaments ossiculaires', eyebrow:'Contenu de la caisse',
+ body:`<ul><li><span class="sw" style="--c:#c9566e"></span><b>Muscle tenseur du tympan</b> (2 cm) : dans son canal, au-dessus de la trompe osseuse ; son tendon se réfléchit à angle droit sur le processus cochléariforme et s’insère sur le col du marteau. Il attire le manche en dedans et tend la membrane. Innervation : <b>nerf mandibulaire (V3)</b>.</li>
+ <li><span class="sw" style="--c:#e0708a"></span><b>Muscle stapédien</b> (7–8 mm), le plus petit muscle de l’organisme : dans la paroi postérieure, en avant de la 3e portion du VII ; son tendon sort de l’éminence pyramidale et s’insère sur le col de l’étrier, qu’il bascule en arrière lors du réflexe stapédien. Innervation : <b>nerf facial</b>.</li></ul>
+ <p>Des <b>ligaments</b> suspendent les osselets lourds : ligaments supérieur, antérieur (reliquat du cartilage de Meckel) et latéral du marteau ; ligaments supérieur et postérieur de l’enclume.</p>`,
+ focus:ex('MUS'), ctx:{tete:.03,marteau:1,enclume:1,etrier:1,tympan_pars_tensa:.1,trompe_osseuse:.25}, view:[-.55,.6,-.58], fit:ex('MUS','OSS'), zoom:1.0,
+ labels:[['muscle_tenseur_tympan','Muscle tenseur du tympan'],['muscle_stapedien','Muscle stapédien'],['@cochleariforme','Processus cochléariforme'],['@pyramidale','Éminence pyramidale']]},
+
+{chap:'moy', title:'Nerf facial et corde du tympan', eyebrow:'Rapports nerveux',
+ body:`<p>Le <b>nerf facial</b> traverse le rocher en trois portions :</p>
+ <ul><li><span class="sw" style="--c:#f7e06a"></span><b>1re portion</b> (labyrinthique), du méat acoustique interne au ganglion géniculé ;</li>
+ <li><span class="sw" style="--c:#f2c21b"></span><b>2e portion</b> (tympanique), sur la paroi médiale de la caisse, au-dessus de la fenêtre ovale ;</li>
+ <li><span class="sw" style="--c:#de9a0a"></span><b>3e portion</b> (mastoïdienne), verticale, jusqu’au foramen stylomastoïdien.</li></ul>
+ <p>La <b>corde du tympan</b> naît de la 3e portion, entre dans la caisse par l’éminence cordale (rétrotympanum), décrit une courbe à concavité supérieure en croisant la face médiale du col du marteau, puis sort par la fissure pétrotympanosquameuse (canal de Huguier).</p>`,
+ detail:`<p>Derrière le marteau, la corde chemine dans le pli malléaire postérieur ; en avant, elle soulève le pli malléaire antérieur, avec le processus antérieur, le ligament antérieur du marteau et l’artère tympanique antérieure. Ces plis limitent avec la pars tensa les récessus antérieur et postérieur de la membrane du tympan.</p>
+ <p class="note">Modèle : corde du tympan issue de la bibliothèque OpenEar, recalée sur les osselets de ce spécimen.</p>`,
+ focus:ex('VII','corde_tympan'), ctx:{tete:.03,marteau:1,enclume:1,etrier:1,tympan_pars_tensa:.18,labyrinthe:.35}, view:[.85,.3,.35], fit:ex('VII','corde_tympan','OSS'), zoom:1.15,
+ labels:[['nerf_facial_1_labyrinthique','1re portion'],['nerf_facial_2_tympanique','2e portion'],['nerf_facial_3_mastoidien','3e portion'],['corde_tympan','Corde du tympan'],['tete_marteau','Marteau']]},
+
+{chap:'moy', title:'Vascularisation et innervation de la caisse', eyebrow:'Oreille moyenne',
+ body:`<p>Un réseau sous-muqueux très anastomosé reçoit plusieurs pédicules : artères <b>tympanique inférieure</b> (pharyngienne ascendante, par le canal de Jacobson, sur le promontoire), <b>tympanique antérieure</b> (maxillaire, par la fissure pétrotympanosquameuse ; essentiel de la vascularisation du marteau et de l’enclume), <b>tympanique supérieure</b> et <b>pétreuse superficielle</b> (méningée moyenne), <b>stylomastoïdienne</b> (auriculaire postérieure, avec le VII), <b>caroticotympanique</b> (carotide interne) et mastoïdienne.</p>
+ <div class="clin"><b>En pratique</b>La vascularisation précaire de l’extrémité de la branche longue de l’enclume explique la fréquence de sa lyse dans l’otite chronique.</div>
+ <p><b>Innervation</b> : motrice par le V3 (tenseur) et le VII (stapédien) ; sensitive de la muqueuse par le <b>nerf tympanique</b> (de Jacobson, IX), qui s’épanouit sur le promontoire en six branches (fenêtres, trompe, plexus péricarotidien, nerfs pétreux profonds).</p>`,
+ detail:`<p>Les veines, plus nombreuses que les artères, rejoignent le plexus ptérygoïdien, les veines méningées moyennes, le sinus pétreux supérieur, le bulbe jugulaire ou le sinus sigmoïde et le plexus pharyngien. Les lymphatiques, mal connus, gagnent le carrefour prétubaire, les nœuds rétropharyngiens et cervicaux profonds.</p>
+ <p class="note">Les petites artères tympaniques ne sont pas modélisées.</p>`,
+ focus:ex('carotide_interne','sinus_sigmoide_jugulaire','CAV','enclume'), tint:[[G.CAV,'#41a9d8']], op:{epitympan:.35,mesotympan:.35,hypotympan:.45,protympan:.45,retrotympan:.45,sinus_sigmoide_jugulaire:.8},
+ ctx:{tete:.03,marteau:1,etrier:1,nerf_facial_2_tympanique:.8,nerf_facial_3_mastoidien:.8,corde_tympan:.8,labyrinthe:.4},
+ view:[.8,.1,-.55], fit:ex('carotide_interne','CAV'), zoom:1.2,
+ labels:[['carotide_interne','A. caroticotympanique (de la carotide interne)'],['@promontoire','Nerf de Jacobson, a. tympanique inf.'],['processus_lenticulaire','Branche longue de l’enclume'],['sinus_sigmoide_jugulaire','Bulbe jugulaire']]},
+
+/* ===== Embryologie ===== */
+{chap:'emb', title:'Arcs pharyngiens et oreille externe', eyebrow:'Embryologie',
+ body:`<p>Oreille externe et oreille moyenne dérivent des deux premiers <b>arcs pharyngiens</b>, visibles dès la 6e semaine.</p>
+ <p>La première étape est la formation de l’<b>anneau tympanique</b>, futur os tympanal : os de membrane issu de la crête neurale du <b>1er arc</b>, il s’ossifie à partir de la 9e semaine. Il <b>induit</b> le méat acoustique externe et la membrane tympanique : le bouchon méatal, formé vers le 60e jour, se résorbe à partir de la 10e semaine ; le méat est perméable vers 16,5 semaines.</p>
+ <p>Le modèle classique des six <b>colliculi</b> (trois par arc) est remis en cause : chez la souris, le pavillon dérive presque exclusivement du <b>2e arc</b> (cellules Hoxa2), le MAE et le tympan du <b>1er arc</b>.</p>`,
+ detail:`<p>Chez la souris, l’invalidation de <i>Goosecoid</i> supprime l’anneau tympanique et le MAE ; celle de <i>Hoxa2</i> duplique en miroir les éléments du 1er arc (deux anneaux, deux méats). Sans MAE, le manche du marteau ne se forme pas : c’est un défaut d’induction secondaire. Les auteurs recommandent de décrire les malformations du pavillon par leur aspect anatomique plutôt que par des colliculi hypothétiques.</p>`,
+ focus:ex('AUR','MAE','TYM'), tint:[[G.AUR,'#6d9be3'],[ex('MAE','TYM'),'#f0a050']], ctx:{tete:.12}, view:[.85,.35,-.3], fit:ex('AUR','MAE'), zoom:1.2,
+ legend:[['#f0a050','1er arc : MAE, tympan (anneau tympanique)'],['#6d9be3','2e arc : pavillon (données murines)']],
+ labels:[['aur_helix','Pavillon : 2e arc'],['mae_osseux','MAE : 1er arc'],['tympan_pars_tensa','Tympan : 1er arc']]},
+
+{chap:'emb', title:'Origine des osselets et de la caisse', eyebrow:'Embryologie',
+ body:`<p>Les osselets naissent par <b>ossification endochondrale</b>, sauf le processus antérieur du marteau (os gonial, ossification de membrane).</p>
+ <ul><li><span class="sw" style="--c:#f0a050"></span><b>1er arc</b> (cartilage de Meckel, crête neurale) : <b>marteau</b> et <b>enclume</b> ; muscle <b>tenseur du tympan</b>, innervé par le V3.</li>
+ <li><span class="sw" style="--c:#6d9be3"></span><b>2e arc</b> (cartilage de Reichert) : <b>étrier</b>, sauf la partie interne de sa platine, issue du mésoderme de la capsule otique ; muscle <b>stapédien</b>, innervé par le VII.</li>
+ <li><span class="sw" style="--c:#57c49a"></span><b>Récessus tubo-tympanique</b> (1re poche pharyngée) : caisse et trompe, dont l’expansion se poursuit après la naissance.</li></ul>
+ <p>Des inductions modèlent l’ensemble : anneau tympanique et MAE induisent le manche du marteau, l’artère stapédienne le foramen de l’étrier, la crête neurale la fenêtre ovale.</p>`,
+ detail:`<p>Dans les muscles, les fibres striées viennent du mésoderme des arcs, les cellules conjonctives (endo-, péri- et épimysium) de la crête neurale. L’articulation incudomalléaire se forme tardivement, selon des mécanismes différents chez la souris et l’humain. Les gènes du syndrome de Treacher Collins contrôlent la prolifération et la survie des cellules de crête neurale des arcs 1 et 2.</p>`,
+ focus:ex('OSS','MUS','CAV','trompe_osseuse'), tint:[[['marteau','enclume','muscle_tenseur_tympan'],'#f0a050'],[['etrier','muscle_stapedien'],'#6d9be3'],[ex('CAV','trompe_osseuse'),'#57c49a']],
+ op:{epitympan:.28,mesotympan:.28,hypotympan:.35,protympan:.35,retrotympan:.35,trompe_osseuse:.45}, ctx:{tete:.03}, view:[-.55,.6,-.58], fit:ex('OSS','MUS'), zoom:1.0,
+ legend:[['#f0a050','1er arc'],['#6d9be3','2e arc'],['#57c49a','1re poche (endoderme)']],
+ labels:[['tete_marteau','Marteau : 1er arc'],['corps_enclume','Enclume : 1er arc'],['tete_etrier','Étrier : 2e arc'],['muscle_tenseur_tympan','Tenseur : 1er arc'],['muscle_stapedien','Stapédien : 2e arc']]},
+
+{chap:'end', title:'Récapitulatif et sources', eyebrow:'Fin',
+ body:`<p>Toutes les structures du modèle restent explorables : survolez-les pour les nommer, cliquez pour les isoler un instant.</p>
+ <div class="credits"><p><b>Textes</b> rédigés d’après les articles de l’EMC Oto-rhino-laryngologie :</p><ul>
+ <li>Laude T, Page C. Anatomie et physiologie de l’oreille externe. 2024 ; 20-010-A-10.</li>
+ <li>Chennevière A, Hitier M. Anatomie de l’oreille moyenne. 2024 ; 20-015-A-10.</li>
+ <li>Catala M, Khonsari RH. Embryologie de l’oreille externe. 2023 ; 20-005-A-20.</li>
+ <li>Catala M, Khonsari RH. Embryologie de l’oreille moyenne. 2022 ; 20-005-A-30.</li></ul>
+ <p><b>Modèle 3D</b>, assemblé à partir de données ouvertes :</p><ul>
+ <li>Tête et auricule : scanner 3D d’un sujet de la base <a href="https://doi.org/10.14279/depositonce-8487" target="_blank" rel="noopener">HUTUBS</a> (TU Berlin), CC BY 4.0. Reliefs de l’auricule segmentés pour ce document.</li>
+ <li>Os temporal, osselets, tympan, muscles, labyrinthe, nerfs VII et VIII, carotide, veine jugulaire : <a href="https://www.openanatomy.org/atlas-pages/atlas-spl-inner-ear.html" target="_blank" rel="noopener">SPL Inner Ear Atlas</a> (Surgical Planning Laboratory, Harvard Medical School ; DKFZ), licence 3D Slicer. Spécimen gauche, présenté en miroir comme oreille droite et remis à l’échelle d’après la taille des osselets.</li>
+ <li>Cavités (caisse, antre, cellules, trompe osseuse) : segmentées pour ce document sur le scanner du même atlas.</li>
+ <li>MAE et corde du tympan : bibliothèque <a href="https://doi.org/10.1038/sdata.2018.297" target="_blank" rel="noopener">OpenEar</a> (Sieber et al., 2019), CC BY 4.0, recalés sur les osselets.</li>
+ <li>Partie fibrocartilagineuse de la trompe et raccord du MAE à la conque : modélisés, schématiques.</li></ul></div>`,
+ focus:ex('AUR','MAE','TYM','OSS','CAV','MAST','TROMPE','INT','VII','corde_tympan','MUS','VX'), op:{cellules_mastoidiennes:.4,sinus_sigmoide_jugulaire:.7}, ctx:{tete:.14},
+ view:V.over, fit:ex('AUR','MAST','TROMPE'), zoom:1.0, labels:[]}
+];
+
+/* ---------------- Build text column ---------------- */
+const stepsEl=document.getElementById('steps');
+const CHAPS={intro:['Introduction','Oreille externe et moyenne'],ext:['Chapitre I','Oreille externe'],moy:['Chapitre II','Oreille moyenne'],emb:['Chapitre III','Embryologie'],end:['Annexe','Sources']};
+let lastChap=null, num=0;
+const nbsp=s=>s.replace(/ ([:;!?»])/g,' $1').replace(/« /g,'« ');
+STEPS.forEach((st,i)=>{
+  if(st.chap!==lastChap){
+    lastChap=st.chap; const c=CHAPS[st.chap];
+    const h=document.createElement('div'); h.className='chap'; h.id='chap-'+st.chap;
+    h.innerHTML=`<div class="k">${c[0]}</div><h2>${c[1]}</h2>`; stepsEl.appendChild(h);
+  }
+  const sec=document.createElement('section'); sec.className='step'; sec.dataset.i=i; sec.id='e'+i;
+  sec.innerHTML=`<div class="card"><div class="eyebrow"><b>${String(i).padStart(2,'0')}</b><span>${st.eyebrow}</span></div><h3>${nbsp(st.title)}</h3>${nbsp(st.body)}${st.detail?`<details><summary>Pour aller plus loin</summary><div>${nbsp(st.detail)}</div></details>`:''}</div>`;
+  stepsEl.appendChild(sec);
+});
+
+/* ---------------- Three.js setup ---------------- */
+const stage=document.getElementById('stage');
+let renderer;
+try{ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); }catch(e){
+  document.getElementById('loader').innerHTML='<div style="max-width:30ch;text-align:center">Le modèle 3D nécessite WebGL, indisponible dans ce navigateur. Le texte reste consultable.</div>'; }
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(32,1,1,4000);
+camera.position.set(400,80,-300);
+const labelRenderer=new CSS2DRenderer({element:document.getElementById('labels')});
+let controls;
+const meshes={}; const state={};
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(renderer){
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  stage.prepend(renderer.domElement);
+  controls=new OrbitControls(camera,renderer.domElement);
+  controls.enableDamping=true; controls.dampingFactor=.08; controls.rotateSpeed=.7; controls.zoomSpeed=.9;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x7f8c99,1.35));
+  const key=new THREE.DirectionalLight(0xffffff,1.9); key.position.set(.5,1,.8); camera.add(key);
+  const fill=new THREE.DirectionalLight(0xffffff,.55); fill.position.set(-1,-.3,.2); camera.add(fill);
+  scene.add(camera);
+}
+function resize(){
+  const r=stage.getBoundingClientRect(); if(!renderer||r.width<2) return;
+  renderer.setSize(r.width,r.height,false); renderer.domElement.style.width=r.width+'px'; renderer.domElement.style.height=r.height+'px';
+  labelRenderer.setSize(r.width,r.height); camera.aspect=r.width/r.height;
+  if(document.body.classList.contains('present')&&r.width>900){ const cw=document.getElementById('cap').offsetWidth||460; const sh=Math.min(520,cw+40)/2; camera.setViewOffset(r.width,r.height,-sh,0,r.width,r.height); } else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+
+/* radial fade for the bone fragment */
+const boneFade={uCenter:{value:new THREE.Vector3()},uRadius:{value:22}};
+function makeMat(id){
+  const m=new THREE.MeshStandardMaterial({color:S[id].c,roughness:id==='tete'||id.startsWith('aur_')?.62:.5,metalness:0,transparent:true,opacity:0,side:id==='tete'?THREE.FrontSide:THREE.DoubleSide});
+  if(id==='os_temporal'){
+    m.onBeforeCompile=sh=>{
+      sh.uniforms.uCenter=boneFade.uCenter; sh.uniforms.uRadius=boneFade.uRadius;
+      sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWPos;').replace('#include <project_vertex>','#include <project_vertex>\nvWPos=(modelMatrix*vec4(transformed,1.0)).xyz;');
+      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWPos;uniform vec3 uCenter;uniform float uRadius;').replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a*=smoothstep(uRadius,uRadius*0.45,distance(vWPos,uCenter));');
+    };
+  }
+  return m;
+}
+
+/* ---------------- Load model ---------------- */
+const META=window.MODEL_META; const A={};
+for(const k in META.anchors) A[k]=new THREE.Vector3(...META.anchors[k]);
+const loader=new GLTFLoader();
+const loadbar=document.getElementById('loadbar');
+let ready=false;
+function onGltf(gltf){
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse(o=>{
+    if(!o.isMesh) return;
+    const id=o.name in S?o.name:(o.parent&&o.parent.name in S?o.parent.name:null); if(!id) return;
+    o.geometry.computeVertexNormals();
+    o.material=makeMat(id); o.visible=false; o.userData.id=id;
+    meshes[id]=o;
+    state[id]={op:0,top:0,col:new THREE.Color(S[id].c),tcol:new THREE.Color(S[id].c),em:0,tem:0};
+  });
+  scene.add(gltf.scene);
+  computeVirtualAnchors();
+  document.getElementById('loader').remove();
+  ready=true; applyStep(current,true);
+}
+function onErr(err){ document.getElementById('loader').innerHTML='<div>Le modèle 3D n’a pas pu être chargé. Rechargez la page.</div>'; console.error(err); }
+async function loadModel(){
+  try{
+    const res=await fetch('ear-model.txt'); if(!res.ok) throw new Error('HTTP '+res.status);
+    const total=+res.headers.get('content-length')||4446000; const reader=res.body.getReader(); const parts=[]; let got=0;
+    for(;;){ const {done,value}=await reader.read(); if(done) break; parts.push(value); got+=value.length; loadbar.style.width=Math.min(100,100*got/total)+'%'; }
+    const all=new Uint8Array(got); let o=0; for(const p of parts){ all.set(p,o); o+=p.length; }
+    const b64=new TextDecoder().decode(all).trim(); const bin=atob(b64); const buf=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) buf[i]=bin.charCodeAt(i);
+    loader.parse(buf.buffer,'',onGltf,onErr);
+  }catch(e){ onErr(e); }
+}
+if(renderer) loadModel();
+
+const tmpV=new THREE.Vector3();
+function worldVerts(id){
+  const m=meshes[id]; const p=m.geometry.attributes.position; const out=[];
+  for(let i=0;i<p.count;i+=1){ tmpV.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld); out.push(tmpV.clone()); }
+  return out;
+}
+function nearestVert(id,target){ let best=null,bd=1e9; for(const v of worldVerts(id)){const d=v.distanceToSquared(target); if(d<bd){bd=d;best=v;}} return best; }
+function meshAnchor(id){
+  const box=new THREE.Box3().setFromObject(meshes[id]); const c=box.getCenter(new THREE.Vector3());
+  return nearestVert(id,c);
+}
+function computeVirtualAnchors(){
+  A['@promontoire']=nearestVert('labyrinthe',A.mesotympan);
+  A['@csc']=nearestVert('labyrinthe',A.aditus);
+  const col=A.tete_marteau.clone().lerp(A.manche_marteau,.35);
+  A['@cochleariforme']=nearestVert('muscle_tenseur_tympan',col);
+  A['@pyramidale']=nearestVert('muscle_stapedien',A.tete_etrier);
+  A['@atm']=A.mae_osseux.clone().add(new THREE.Vector3(2,-2,-13));
+  A['@parotide']=A.mae_cartilagineux.clone().add(new THREE.Vector3(0,-13,-3));
+  A['@dure']=A.mae_osseux.clone().add(new THREE.Vector3(-3,12,0));
+  boneFade.uCenter.value.copy(A.mesotympan);
+  { const hv=worldVerts('aur_helix'); const yc=hv.reduce((a,v)=>a+v.y,0)/hv.length; let best=null,bs=-1e9; for(const v of hv){ const sc=v.z-Math.abs(v.y-yc)*1.2+v.x*.3; if(sc>bs){bs=sc;best=v;} } A.aur_helix=best; }
+}
+
+/* ---------------- Steps → targets ---------------- */
+let current=0;
+const labelObjs=[];
+const legendEl=document.getElementById('legend');
+function anchorPos(key){ if(A[key]) return A[key]; if(meshes[key]){ A[key]=meshAnchor(key); return A[key]; } return null; }
+function viewDir(st){ if(st.view==='tm') return new THREE.Vector3(...META.anchors._tm_normal).add(new THREE.Vector3(0,.15,0)).normalize(); return new THREE.Vector3(...st.view).normalize(); }
+let camTween=null;
+function frameStep(st,instant){
+  const box=new THREE.Box3();
+  (st.fit||st.focus).forEach(id=>{ if(meshes[id]) box.expandByObject(meshes[id]); });
+  const sph=box.getBoundingSphere(new THREE.Sphere());
+  const fov=THREE.MathUtils.degToRad(camera.fov);
+  let dist=sph.radius/Math.sin(fov/2)/((st.zoom||1)*0.66);
+  if(camera.aspect<1) dist/=Math.max(camera.aspect,.55);
+  const dir=viewDir(st);
+  const toPos=sph.center.clone().addScaledVector(dir,dist), toTgt=sph.center.clone();
+  if(instant||reduced){ camera.position.copy(toPos); controls.target.copy(toTgt); camTween=null; controls.update(); return; }
+  camTween={t:0,dur:1.3,p0:camera.position.clone(),t0:controls.target.clone(),p1:toPos,t1:toTgt};
+}
+function applyStep(i,instant){
+  current=i; const st=STEPS[i];
+  document.querySelectorAll('.step').forEach(s=>s.classList.toggle('active',+s.dataset.i===i));
+  document.getElementById('progress').style.width=(100*i/(STEPS.length-1))+'%';
+  document.querySelectorAll('.chapters button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.chap===st.chap)));
+  try{ history.replaceState(null,'','#e'+i); }catch(e){}
+  renderCaption();
+  if(!ready) return;
+  // targets
+  const tint={}; (st.tint||[]).forEach(([ids,c])=>ids.forEach(id=>tint[id]=c));
+  const focus=new Set(st.focus);
+  const ctx=Object.assign({},st.ctx||{});
+  if('_aur' in ctx){ G.AUR.forEach(id=>{ if(!focus.has(id)) ctx[id]=ctx._aur; }); delete ctx._aur; }
+  if('_cav' in ctx){ G.CAV.forEach(id=>{ if(!focus.has(id)) ctx[id]=ctx._cav; }); delete ctx._cav; }
+  for(const id in meshes){
+    const s=state[id];
+    if(focus.has(id)){ s.top=(st.op&&st.op[id]!=null)?st.op[id]:1; s.tcol.set(tint[id]||S[id].c); s.tem=.12; }
+    else if(id in ctx){ s.top=ctx[id]; s.tcol.set(id==='tete'||id.startsWith('aur_')?SKIN:(id==='os_temporal'?S[id].c:desat(S[id].c))); s.tem=0; }
+    else { s.top=0; s.tem=0; }
+  }
+  frameStep(st,instant);
+  // labels
+  labelObjs.forEach(o=>{o.parent&&o.parent.remove(o);}); labelObjs.length=0;
+  (st.labels||[]).forEach(([key,text])=>{
+    const p=anchorPos(key); if(!p) return;
+    const id=key.startsWith('@')?null:(meshes[key]?key:null);
+    const col=tint[id]||(id&&S[id]?S[id].c:'#2b3a46');
+    const el=document.createElement('div'); el.className='lbl'; el.style.setProperty('--c',col);
+    el.innerHTML=`<span class="d"></span><span class="t">${nbsp(text)}</span>`;
+    const o=new CSS2DObject(el); o.position.copy(p); scene.add(o); labelObjs.push(o);
+  });
+  // legend
+  legendEl.innerHTML='';
+  const items=st.legend?st.legend.map(([c,n])=>({c,n})):uniqLegend(st,tint);
+  items.forEach(it=>{
+    const b=document.createElement('button'); b.type='button'; b.innerHTML=`<i style="--c:${it.c}"></i>${it.n}`;
+    if(it.ids){ b.addEventListener('mouseenter',()=>pulse(it.ids)); b.addEventListener('focus',()=>pulse(it.ids)); b.addEventListener('click',()=>pulse(it.ids,true)); }
+    legendEl.appendChild(b);
+  });
+}
+function uniqLegend(st,tint){
+  const seen=new Map();
+  st.focus.forEach(id=>{ if(!S[id]) return; let n=S[id].n.replace(/ \(partie [^)]*\)$/,'');
+    if(id.startsWith('mae_cart')) n='MAE fibrocartilagineux';
+    const key=n+'|'+(tint[id]||S[id].c); if(!seen.has(key)) seen.set(key,{n,c:tint[id]||S[id].c,ids:[]}); seen.get(key).ids.push(id); });
+  return [...seen.values()].slice(0,14);
+}
+function desat(hex){ const c=new THREE.Color(hex); const hsl={}; c.getHSL(hsl); c.setHSL(hsl.h,hsl.s*.25,Math.min(.82,hsl.l*.9+.18)); return '#'+c.getHexString(); }
+let pulseIds=null,pulseT=0;
+function pulse(ids){ pulseIds=new Set(ids); pulseT=1.2; }
+
+/* ---------------- Caption (presentation mode) ---------------- */
+const cap=document.getElementById('cap');
+function renderCaption(){
+  const st=STEPS[current];
+  cap.innerHTML=`<div class="eyebrow"><b>${String(current).padStart(2,'0')}</b><span>${st.eyebrow}</span></div><h3>${nbsp(st.title)}</h3>${nbsp(st.body)}
+  <div class="nav"><button class="tbtn" type="button" data-nav="-1">← Précédent</button><button class="tbtn" type="button" data-nav="1">Suivant →</button><span>${current+1} / ${STEPS.length}</span><button class="tbtn" type="button" data-exit style="margin-left:auto">Quitter</button></div>`;
+}
+cap.addEventListener('click',e=>{ const n=e.target.closest('[data-nav]'); if(n) go(current+ +n.dataset.nav); if(e.target.closest('[data-exit]')) togglePresent(false); });
+
+/* ---------------- Navigation ---------------- */
+let lockUntil=0;
+function go(i){
+  i=Math.max(0,Math.min(STEPS.length-1,i)); lockUntil=performance.now()+1100;
+  if(document.body.classList.contains('present')){ applyStep(i); return; }
+  const el=document.getElementById('e'+i); el.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});
+  applyStep(i);
+}
+const io=new IntersectionObserver(ents=>{
+  if(document.body.classList.contains('present')||performance.now()<lockUntil) return;
+  ents.forEach(en=>{ if(en.isIntersecting){ const i=+en.target.dataset.i; if(i!==current) applyStep(i); } });
+},{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('.step').forEach(s=>io.observe(s));
+// mobile: stage sits on top, so trigger zone a bit lower
+if(matchMedia('(max-width: 900px)').matches){ io.disconnect(); const io2=new IntersectionObserver(ents=>{ if(document.body.classList.contains('present')||performance.now()<lockUntil) return; ents.forEach(en=>{ if(en.isIntersecting){ const i=+en.target.dataset.i; if(i!==current) applyStep(i);} }); },{rootMargin:'-62% 0px -30% 0px'}); document.querySelectorAll('.step').forEach(s=>io2.observe(s)); }
+document.querySelectorAll('.chapters button').forEach(b=>b.addEventListener('click',()=>{ const i=STEPS.findIndex(s=>s.chap===b.dataset.chap); go(i); }));
+addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('input,textarea')) return;
+  if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){ e.preventDefault(); go(current+1); }
+  else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){ e.preventDefault(); go(current-1); }
+  else if(e.key==='p'||e.key==='P'){ togglePresent(); }
+  else if(e.key==='Escape'&&document.body.classList.contains('present')){ togglePresent(false); }
+});
+const btnP=document.getElementById('btnPresent');
+function togglePresent(on){
+  const b=document.body; on=on===undefined?!b.classList.contains('present'):on;
+  b.classList.toggle('present',on); btnP.textContent=on?'Lecture':'Présenter';
+  if(on){ try{ document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){} }
+  else { try{ document.fullscreenElement&&document.exitFullscreen().catch(()=>{}); }catch(e){} document.getElementById('e'+current).scrollIntoView({block:'center'}); }
+  setTimeout(()=>{resize(); if(ready) frameStep(STEPS[current]);},60);
+}
+btnP.addEventListener('click',()=>togglePresent());
+const btnL=document.getElementById('btnLabels');
+btnL.addEventListener('click',()=>{ const on=btnL.getAttribute('aria-pressed')!=='true'; btnL.setAttribute('aria-pressed',String(on)); stage.classList.toggle('hide-labels',!on); });
+document.getElementById('btnReset').addEventListener('click',()=>{ if(ready) frameStep(STEPS[current]); });
+
+/* ---------------- Picking ---------------- */
+const ray=new THREE.Raycaster(); const ptr=new THREE.Vector2(); const tip=document.getElementById('tip');
+let pickPending=false, lastEvt=null, downAt=null;
+function pickable(){ return Object.keys(meshes).filter(id=>state[id].op>.12&&id!=='tete'&&!(id==='os_temporal')).map(id=>meshes[id]); }
+function doPick(ev){
+  const r=renderer.domElement.getBoundingClientRect();
+  ptr.set(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ptr,camera); const hit=ray.intersectObjects(pickable(),false)[0];
+  return hit?hit.object.userData.id:null;
+}
+if(renderer){
+  renderer.domElement.addEventListener('pointermove',ev=>{
+    if(ev.pointerType!=='mouse'||!ready) return; lastEvt=ev;
+    if(pickPending) return; pickPending=true;
+    setTimeout(()=>{ pickPending=false; if(!lastEvt) return; const id=doPick(lastEvt); const r=stage.getBoundingClientRect();
+      if(id){ tip.hidden=false; tip.textContent=S[id].n; tip.style.left=(lastEvt.clientX-r.left)+'px'; tip.style.top=(lastEvt.clientY-r.top)+'px'; renderer.domElement.style.cursor='pointer'; }
+      else { tip.hidden=true; renderer.domElement.style.cursor=''; } },70);
+  });
+  renderer.domElement.addEventListener('pointerleave',()=>{tip.hidden=true;lastEvt=null;});
+  renderer.domElement.addEventListener('pointerdown',ev=>{downAt=[ev.clientX,ev.clientY]; camTween=null;});
+  renderer.domElement.addEventListener('pointerup',ev=>{
+    if(!downAt||Math.hypot(ev.clientX-downAt[0],ev.clientY-downAt[1])>5||!ready) return;
+    const id=doPick(ev); const r=stage.getBoundingClientRect();
+    if(id){ pulse([id]); tip.hidden=false; tip.textContent=S[id].n; tip.style.left=(ev.clientX-r.left)+'px'; tip.style.top=(ev.clientY-r.top)+'px'; clearTimeout(tip._t); tip._t=setTimeout(()=>{tip.hidden=true},1800); }
+  });
+  renderer.domElement.addEventListener('wheel',()=>{camTween=null;},{passive:true});
+}
+
+/* ---------------- Render loop ---------------- */
+const clock=new THREE.Clock(); const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const v2=new THREE.Vector3();
+function tick(){
+  requestAnimationFrame(tick); if(!renderer) return;
+  const dt=Math.min(clock.getDelta(),.05);
+  if(camTween){ camTween.t+=dt/camTween.dur; const k=ease(Math.min(1,camTween.t));
+    camera.position.lerpVectors(camTween.p0,camTween.p1,k); controls.target.lerpVectors(camTween.t0,camTween.t1,k); if(camTween.t>=1) camTween=null; }
+  controls.update();
+  const kk=reduced?1:1-Math.exp(-dt*6);
+  if(pulseT>0) pulseT-=dt;
+  for(const id in meshes){
+    const s=state[id], m=meshes[id], mat=m.material;
+    s.op+=(s.top-s.op)*kk; if(Math.abs(s.top-s.op)<.003) s.op=s.top;
+    s.col.lerp(s.tcol,kk); s.em+=(s.tem-s.em)*kk;
+    let em=s.em; if(pulseT>0&&pulseIds&&pulseIds.has(id)) em+=.35*Math.max(0,Math.sin(pulseT*7.5));
+    mat.color.copy(s.col); mat.emissive.copy(s.col).multiplyScalar(em);
+    mat.opacity=s.op; m.visible=s.op>.008;
+    const solid=s.op>.97; mat.transparent=!solid; mat.depthWrite=s.op>.55;
+    m.renderOrder=solid?0:(id==='tete'?30:(id.startsWith('aur_')?20:(id==='os_temporal'?25:10)));
+  }
+  // flip labels on the left half to the left
+  const LW=stage.clientWidth, LH=stage.clientHeight, placed=[];
+  const its=labelObjs.map(o=>{ v2.copy(o.position).project(camera); const t=o.element.querySelector('.t'); if(!o.userData.w&&t.offsetWidth) o.userData.w=t.offsetWidth; return {o,x:(v2.x+1)/2*LW,y:(1-v2.y)/2*LH,w:o.userData.w||120,left:v2.x>0.3}; }).sort((a,b)=>a.y-b.y);
+  for(const it of its){ const x0=it.left?it.x-it.w-12:it.x+10, x1=x0+it.w; let y=it.y;
+    for(let pass=0;pass<3;pass++) for(const p of placed){ if(x0<p.x1&&x1>p.x0&&Math.abs(y-p.y)<22) y=p.y+23; }
+    it.o.element.style.setProperty('--dy',(y-it.y)+'px'); it.o.element.classList.toggle('left',it.left); placed.push({x0,x1,y}); }
+  renderer.render(scene,camera); labelRenderer.render(scene,camera);
+}
+resize(); tick();
+const h=location.hash.match(/^#e(\d+)$/); if(h){ const i=Math.min(STEPS.length-1,+h[1]); current=i; setTimeout(()=>go(i),50); } else applyStep(0,true);
+</script>
+</body></html>
