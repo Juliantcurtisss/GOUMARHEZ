@@ -281,6 +281,9 @@ const FIG9=emcFig('figs/emc_oe_fig9.jpg','Figure 9. Innervation sensitive de l�
  {key:'Les territoires se chevauchent : la figure montre les points du VII et du X au milieu des territoires cervicaux.',size:[830,610],mr:15,
   marks:[[1,494,68],[2,127,216],[3,468,566],[4,114,593],[5,114,562]]});
 
+// schéma du cloisonnement de l'épitympanum, avec sa légende, proposé en 2e planche de l'étape « étages de la caisse »
+const EPI_FIG=`<figure class="emcfig"><div class="emcimg">${epitymp()}</div><figcaption><b>Cloisonnement de l’épitympanum</b><div class="emcchips">${[['#f3a29a','Attique interne'],['#f7c88c','Attique externe'],['#b9a0ee','Poche de Prussak'],['#5f97c4','Cloison, ligaments, plis'],['#f07b3f','Pars flaccida']].map(([c,n])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}</div>
+ <p class="emcnote">Une cloison sagittale (tête du malleus, corps de l’incus, ligaments et plis) sépare l’attique interne, le plus vaste, de l’attique externe ; en bas de celui-ci, la poche de Prussak est fermée en dehors par la pars flaccida.</p><small>Schéma d’après l’EMC</small></figcaption></figure>`;
 const ORIG='#9aa5ae';
 const FIG22=emcFig('figs/emc_om_fig22.jpg','Figure 22. Vascularisation de l’oreille moyenne',[
  [1,'Artère de la fossa subarcuata','#3aa58e'],[2,'Artère pétreuse superficielle','#f08c2e'],[3,'Artère méningée moyenne (tronc d’origine)',ORIG],
@@ -304,7 +307,7 @@ const PLATES={
  paroimed:{panels:[['Fig. 10 : paroi médiale',FIG10]],legend:[],first:true},
  paroipost:{panels:[['Fig. 12 : paroi postérieure',FIG12]],legend:[],first:true},
  osslig:{panels:[['Fig. 17 : articulations, ligaments, muscles',FIG17]],legend:[],start3d:true},
- etages:{panels:[['Fig. 21 B : récessus de la membrane du tympan',FIG21B]],legend:[],start3d:true},
+ etages:{panels:[['Fig. 21 B : récessus du tympan',FIG21B],['Cloisonnement de l’épitympanum',EPI_FIG]],legend:[],start3d:true,noAll:true},
  vascom:{panels:[['Fig. 22 : vascularisation',FIG22]],legend:[],start3d:true},
  retroendo:{panels:[['Vue endoscopique',ENDO_RT]],legend:[],start3d:true,btn:'Voir la photo endoscopique'}
 };

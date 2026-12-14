@@ -99,6 +99,7 @@ body.present #lblHint{top:58px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:.4em 0 .9em}
 .grid2>div{background:var(--chip);border:1px solid var(--rule);border-left:3px solid var(--c,var(--rule));border-radius:8px;padding:6px 9px;font-size:14.5px;line-height:1.3}
 .grid2>div b{display:block;font-family:var(--f-display)}
+.grid2>div small{display:block;margin-top:3px;font-size:12.5px;line-height:1.3;color:var(--muted)}
 .lbl{font-family:var(--f-display);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:.7em 0 .2em}
 ul.kv{list-style:none;padding-left:0}
 ul.kv li{padding-left:1em;position:relative}
@@ -547,26 +548,11 @@ const STEPS=[
  view:V.lat, fit:G.CAV, zoom:1.15,
  labels:[['epitympan','Épitympanum (attique)'],['mesotympan','Mésotympanum'],['hypotympan','Hypotympanum'],['protympan','Protympanum'],['retrotympan','Rétrotympanum']]},
 
-{chap:'moy', title:'Cloisonnement de l’épitympanum', eyebrow:'Caisse du tympan',
- plate:'epitymp',
- body:`<p><b>Cloison sagittale</b> (tête du malleus, corps et branche courte de l’incus, ligaments et plis supérieurs) → l’attique est divisé :</p>
- <ul><li><span class="sw" style="--c:#f3a29a"></span><b>Attique interne</b> : le plus vaste, côté labyrinthe ; ↔ atrium par l’isthme tympanique antérieur</li>
- <li><span class="sw" style="--c:#f7c88c"></span><b>Attique externe</b> : étroit, côté <b>mur de la logette</b> ; en bas, <span class="sw" style="--c:#b9a0ee"></span><b>poche de Prussak</b>, fermée en dehors par la <b>pars flaccida</b></li>
- <li><b>Récessus épitympanique antérieur</b> (fossette sus-tubaire) : en avant de la tête du malleus (la cloison n’atteint pas la paroi)</li></ul>`,
- detail:`<p>La poche de Prussak est limitée en haut par le ligament latéral du malleus, en bas par le processus latéral et le pli antérieur du malleus ; elle communique en bas avec les récessus antérieur et postérieur de la membrane du tympan. La fossette sus-tubaire est fermée en bas par le pli du tendon du tenseur, qui peut s’ossifier (crête sus-tubaire).</p>`,
- focus:ex('epitympan','marteau','enclume'), ctx:{tete:.03,etrier:.6,tympan_pars_flaccida:.8,tympan_pars_tensa:.3}, view:[.3,.25,-1], fit:['epitympan'], zoom:1.2, labels:[]},
-
 {chap:'moy', title:'Vascularisation de l’oreille moyenne', eyebrow:'Oreille moyenne',
- body:`<p>Réseau sous-muqueux très anastomosé. <b>Territoire → artère</b> (origine) :</p>
- <ul><li><span class="sw" style="--c:#e0493c"></span><b>Malleus, incus, attique</b> → a. tympanique antérieure (a. maxillaire), par la fissure pétrotympanosquameuse</li>
- <li><span class="sw" style="--c:#f08c2e"></span><b>Paroi médiale de l’attique, m. tenseur</b> → a. tympanique supérieure, a. pétreuse superficielle (a. méningée moyenne)</li>
- <li><span class="sw" style="--c:#d6589a"></span><b>Plancher, promontoire</b> → a. tympanique inférieure (a. pharyngienne ascendante), avec le nerf de Jacobson</li>
- <li><span class="sw" style="--c:#9b59d0"></span><b>Paroi antérieure</b> → a. caroticotympanique (carotide interne) ; trompe osseuse : a. méningée accessoire</li>
- <li><span class="sw" style="--c:#f2b632"></span><b>Paroi postérieure, étrier</b> → a. stylomastoïdienne (a. auriculaire postérieure), dans le canal facial avec le VII</li>
- <li><span class="sw" style="--c:#3aa58e"></span><b>Antre, mastoïde</b> → a. de la fossa subarcuata (antre), a. mastoïdienne (a. occipitale)</li></ul>
- <div class="clin"><b>En pratique</b>Extrémité de la branche longue de l’enclume mal vascularisée → <b>lyse</b> fréquente dans l’otite chronique.</div>
- <p><b>Veines</b> : mêmes trajets que les artères. <b>Lymphatiques</b> : carrefour prétubaire, nœuds rétropharyngiens et cervicaux profonds.</p>`,
- detail:`<p>Veines plus nombreuses et plus grosses que les artères, vers le plexus ptérygoïdien, les veines méningées moyennes, le sinus pétreux supérieur, le bulbe jugulaire ou le sinus sigmoïde et le plexus pharyngien.</p><p>L’étrier et l’articulation incudostapédienne sont surtout irrigués par les branches de l’a. stylomastoïdienne (dont une suit le tendon du stapédien) et par l’a. tympanique inférieure ; le réseau sous-muqueux complète par diffusion.</p>
+ body:`<p>Réseau sous-muqueux très anastomosé :</p>
+ <div class="grid2 art"><div style="--c:#e0493c"><b style="color:#e0493c">A. tympanique antérieure</b>Marteau, enclume, attique<small>a. maxillaire · par la fissure pétrotympanosquameuse</small></div><div style="--c:#f08c2e"><b style="color:#f08c2e">A. tympanique supérieure</b><b style="color:#f08c2e">A. pétreuse superficielle</b>Paroi médiale de l’attique, m. tenseur<small>toutes deux de l’a. méningée moyenne</small></div><div style="--c:#d6589a"><b style="color:#d6589a">A. tympanique inférieure</b>Plancher, promontoire<small>a. pharyngienne ascendante · avec le nerf de Jacobson</small></div><div style="--c:#9b59d0"><b style="color:#9b59d0">A. caroticotympanique</b>Paroi antérieure<small>carotide interne · trompe osseuse : a. méningée accessoire</small></div><div style="--c:#f2b632"><b style="color:#f2b632">A. stylomastoïdienne</b>Paroi postérieure, étrier<small>a. auriculaire postérieure · dans le canal facial, avec le VII</small></div><div style="--c:#3aa58e"><b style="color:#3aa58e">A. de la fossa subarcuata</b><b style="color:#3aa58e">A. mastoïdienne</b>Antre ; mastoïde (partie postérieure)<small>a. labyrinthique ou cérébelleuse antéro-inf. · a. occipitale</small></div></div>
+ <div class="clin"><b>En pratique</b>Extrémité de la branche longue de l’enclume mal vascularisée → <b>lyse</b> fréquente dans l’otite chronique.</div>`,
+ detail:`<p>L’a. tympanique supérieure entre par la fissure pétrosquameuse supérieure ; l’a. pétreuse superficielle par le hiatus du nerf grand pétreux, puis s’anastomose avec l’a. stylomastoïdienne.</p><p><b>Veines</b> : mêmes orifices et mêmes trajets que les artères. <b>Lymphatiques</b> : carrefour prétubaire, nœuds rétropharyngiens et cervicaux profonds.</p><p>Veines plus nombreuses et plus grosses que les artères, vers le plexus ptérygoïdien, les veines méningées moyennes, le sinus pétreux supérieur, le bulbe jugulaire ou le sinus sigmoïde et le plexus pharyngien.</p><p>L’étrier et l’articulation incudostapédienne sont surtout irrigués par les branches de l’a. stylomastoïdienne (dont une suit le tendon du stapédien) et par l’a. tympanique inférieure ; le réseau sous-muqueux complète par diffusion.</p>
  <p class="note">Les couleurs indiquent le territoire dominant de chaque artère, de façon schématique ; les petites artères tympaniques elles-mêmes ne sont pas modélisées.</p>`,
  plate:'vascom',
  focus:ex('CAV','antre','OSS','muscle_tenseur_tympan','trompe_osseuse','carotide_interne'),
@@ -574,25 +560,9 @@ const STEPS=[
  op:{epitympan:.55,mesotympan:.45,hypotympan:.6,protympan:.6,retrotympan:.65,antre:.6,trompe_osseuse:.6,carotide_interne:.5},
  ctx:{tete:.03,labyrinthe:.3},
  view:[.8,.25,-.5], fit:ex('CAV','antre'), zoom:1.1,
- legend:[['#e0493c','A. tympanique antérieure'],['#f08c2e','A. tympanique supérieure'],['#d6589a','A. tympanique inférieure'],['#9b59d0','A. caroticotympanique'],['#f2b632','A. stylomastoïdienne'],['#3aa58e','A. de la fossa subarcuata']],
- labels:[['epitympan','Attique, marteau, enclume : a. tympanique ant.','#e0493c'],['muscle_tenseur_tympan','Tenseur : a. tympanique sup.','#f08c2e'],['hypotympan','Plancher : a. tympanique inf.','#d6589a'],
+ legend:[['#e0493c','A. tympanique antérieure'],['#f08c2e','A. tympanique sup. et pétreuse superficielle'],['#d6589a','A. tympanique inférieure'],['#9b59d0','A. caroticotympanique'],['#f2b632','A. stylomastoïdienne'],['#3aa58e','A. de la fossa subarcuata']],
+ labels:[['epitympan','Attique, marteau, enclume : a. tympanique ant.','#e0493c'],['muscle_tenseur_tympan','Tenseur, paroi médiale de l’attique : a. tympanique sup., a. pétreuse superficielle','#f08c2e'],['hypotympan','Plancher : a. tympanique inf.','#d6589a'],
   ['protympan','Paroi antérieure : a. caroticotympanique','#9b59d0'],['retrotympan','Paroi postérieure, étrier : a. stylomastoïdienne','#d99a10'],['antre','Antre : a. de la fossa subarcuata','#3aa58e'],['processus_lenticulaire','Branche longue de l’enclume : zone fragile']]},
-
-{chap:'moy', title:'Innervation de l’oreille moyenne', eyebrow:'Oreille moyenne',
- body:`<p class="lbl">Motrice</p>
- <ul><li><span class="sw" style="--c:#e0708a"></span><b>Stapédien</b> → nerf du stapes (VII, portion mastoïdienne)</li>
- <li><span class="sw" style="--c:#c9566e"></span><b>Tenseur du tympan</b> → V3 (branche commune avec les muscles ptérygoïdien médial et tenseur du voile)</li></ul>
- <p class="lbl">Sensitive : muqueuse de la caisse</p>
- <div class="flow"><div><b>IX</b>ganglion inférieur</div><i>→</i><div style="--c:#f4c430"><b>Nerf tympanique</b>(Jacobson) entre par le canal tympanique, dans le plancher</div><i>→</i><div><b>Promontoire</b>en avant de la fenêtre ronde : 6 branches</div></div>
- <ul class="kv"><li>2 postérieures : fenêtres ronde et ovale</li><li>1 tubaire : protympanum</li><li>1 caroticotympanique : plexus péricarotidien</li><li>2 supérieures : nerfs <b>grand et petit pétreux profonds</b> (→ nerfs grand et petit pétreux superficiels)</li></ul>`,
- detail:`<p>Le trajet du nerf de Jacobson sur le promontoire, en avant de la fenêtre ronde, est un repère chirurgical ; on le voit bien à l’endoscope.</p>
- <p class="note">Le nerf tympanique est modélisé de façon schématique à la surface du promontoire.</p>`,
- focus:ex('nerf_jacobson','MUS','nerf_facial_2_tympanique','nerf_facial_3_mastoidien'), tint:[[['nerf_facial_2_tympanique','nerf_facial_3_mastoidien'],'#de9a0a']],
- ctx:{tete:.03,labyrinthe:.55,fenetre_ronde:.8,etrier:.9,marteau:.5,enclume:.5,carotide_interne:.35,mesotympan:.12},
- view:[1,.25,-.1], fit:ex('labyrinthe','etrier','fenetre_ronde','mesotympan','hypotympan'), zoom:1.25,
- legend:[['#f4c430','Nerf tympanique (IX)'],['#de9a0a','Nerf facial (VII)'],['#e0708a','Muscle stapédien (VII)'],['#c9566e','Muscle tenseur (V3)']],
- labels:[['@jac','Nerf de Jacobson (IX) sur le promontoire'],['@jac_in','Entrée par le canal tympanique'],['@jac_tube','Branche tubaire'],['@jac_car','Branche caroticotympanique'],['@jac_pp','Nerfs pétreux profonds'],
-  ['muscle_stapedien','Stapédien ← VII'],['muscle_tenseur_tympan','Tenseur ← V3'],['fenetre_ronde','Fenêtre ronde']]},
 
 {chap:'end', title:'Fin de la présentation', eyebrow:'Fin',
  body:`<p><b>Merci de votre attention.</b> L’oreille externe et l’oreille moyenne, réunies sur le modèle 3D.</p>`,
