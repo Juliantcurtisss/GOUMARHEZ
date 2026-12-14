@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": ".",
+  "redirects": [
+    { "source": "/atlas", "destination": "/atlas/", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/atlas/", "destination": "/Atlas%203D/index.html" },
+    { "source": "/atlas/:path+", "destination": "/Atlas%203D/:path+" }
+  ],
+  "headers": [
+    {
+      "source": "/site/img/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
+    }
+  ]
+}
