@@ -1,0 +1,9 @@
+# Course PDFs are copyrighted Elsevier (EMC) articles: keep them in the repo, never on the public site.
+Oreille externe
+Oreille moyenne
+# Source and build files the atlas doesn't load at runtime.
+Atlas 3D/build-scripts
+Atlas 3D/page_src.html
+Atlas 3D/ear.glb
+server.ts
+README.md
